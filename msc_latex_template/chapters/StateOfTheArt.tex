@@ -312,9 +312,7 @@ This demonstrates that Vulkan is not only a competitive graphics API for real-ti
 
 \section{Odin Programming Language}
 
-TODO(add Odin programming language docs)
-
-Odin is a low-level programming language developed in 2016 by Ginger Bill (TODO: verify how I say this) to offer a modern and pragmatic alternative to C/C++ in systems programming.
+Odin is a low-level programming language developed in 2016 by Ginger Bill to offer a modern and pragmatic alternative to C/C++ in systems programming \citep{odin_lang}.
 It's a general-purpose programming language that allows the development of any application; however, it provides functionalities that facilitate the development of graphical applications, similar to game engines, Games, and the matter of this dissertation, Path Tracing Renderers.
 The developer gets a "joy of programming" from a developer while still maintaining a high level of control and performance, highly required for high-performance graphical applications.
 
@@ -326,8 +324,8 @@ These are the main central functionalities of the language:
 \item \textbf{Custom Allocator and Bounds Checking}: Just like in C/C++, Odin does not include a \textit{garbage collector}, leaving memory management as the developer's responsibility.
 This manual approach introduces significant complexity, both in terms of performance control and memory safety.
 
-To mitigate these difficulties, the language provides specialized allocation mechanisms, most notably \textit{custom allocators}.
-Among these, \textit{arena allocators} are a particularly effective strategy, as they significantly reduce the number of individual allocation and deallocation operations - typically expensive at runtime - while making object lifetimes more explicit and predictable (TODO: https://www.rfleury.com/p/untangling-lifetimes-the-arena-allocator).
+To mitigate these difficulties, the language provides specialized allocation mechanisms, most notably \textit{custom allocators} \citep{odin_allocators}.
+Among these, \textit{arena allocators} are a particularly effective strategy, as they significantly reduce the number of individual allocation and deallocation operations - typically expensive at runtime - while making object lifetimes more explicit and predictable \citep{fleury2022arena}.
 One typical example of this approach is temporary allocations required only during a frame of the renderer. This data can be freed altogether, improving performance, reducing memory fragmentation, and improving temporal predictability.
 Additionally, Odin provides a \textbf{tracking allocator} that helps detect memory leaks and identify anomalies such as double-free.
 
@@ -335,7 +333,7 @@ From the memory safety perspective, the language provides automatic bounds check
 This preventive mechanism is designed to address one of the common failures in C and C++: unauthorized memory access, which can lead to undefined behavior and security vulnerabilities. Notably, buffer overflows account for a significant percentage of high-severity vulnerabilities in systems developed with C and C++.
 
 \item \textbf{C Interoperability}: Odin offers direct interoperability with C, allowing for programs to interact with existing C libraries.
-This functionality is implemented through a mechanism called FFI (Foreign Function Interface), which facilitates communication between the two languages.
+This functionality is implemented through a mechanism called FFI (Foreign Function Interface) \citep{odin_ffi}, which facilitates communication between the two languages.
 More specifically, \textbf{Odin FFI supports any language that implements C ABI} (Application Binary Interface), expanding significantly the amount of accessible libraries.
 
 C ABI represents one stable binary interface that defines a list of calling conventions, type layouts, and symbol handling at the compiled code level. This interface is widely adopted by multiple programming languages as an interoperability standard, including languages such as D, Fortran, Pascal, and Rust when compiled with C ABI support.
@@ -366,9 +364,9 @@ monitor: rawptr, share: rawptr) -> WindowHandle
 
 \item \textbf{Data-Oriented Design (DOD)}: Odin facilitates the adoption of a Data-Oriented Design paradigm, which privileges data locality to maximize performance, in contrast with object-oriented approaches.
 A central technique for this paradigm is the use of Structure of Arrays (SoA), where, instead of storing 3D vectors as a sequence of tuples [(x, y, z), ...], they are stored in 3 separate arrays [$x_0$, $x_1$, ...], [$y_0$, $y_1$, ...], [$z_0$, $z_1$, ...].(inserir figure queue mostre isto melhor)
-This organization enhances spatial locality and facilitates improved support for automatic vectorization by the compiler.
+This organization enhances spatial locality and facilitates improved support for automatic vectorization by the compiler \citep{acton2014dod, faria2013impact}.
 
-While in languages such as C/C++, the implementation often requires extensive manual refactoring, Odin provides native support for automatic conversion between Array of Structures (AoS) and SoA, keeping the rest of the code intact, as can be observed at \ref{lst:soa_example}.
+While in languages such as C/C++, the implementation often requires extensive manual refactoring, Odin provides native support for automatic conversion between Array of Structures (AoS) and SoA \citep{odin_soa}, keeping the rest of the code intact, as can be observed at \ref{lst:soa_example}.
 
 \label{lst:soa_example}
 \begin{lstlisting}[language=Odin, caption={SoA conversion example in Odin}, label={lst:soa_example}]
@@ -406,7 +404,7 @@ fmt.println(&v_soa[0].x)
 This feature simplifies data-oriented development, combining performance gains with improved maintainability.
 
 % \item \textbf{Context System}: TODO: ver se sempre quero falar nisto
-\item \textbf{Array Programming}: Odin offers native support for vectors and matrices, already defining arithmetic operators directly on these types.
+\item \textbf{Array Programming}: Odin offers native support for vectors and matrices, already defining arithmetic operators directly on these types \citep{odin_array_programming}.
 This way, operations such as sums, multiplications, or transformations can be expressed concisely and intuitively, bringing the code closer to the mathematical notation commonly used in computer graphics.
 
 Additionally, the language supports vector swizzling, inspired by shading languages such as GLSL and HLSL, allowing access to and reorganizing vector components from different conventions (\texttt{xyz} for spatial coordinates and \texttt{rgba} for colors).
@@ -449,11 +447,11 @@ It offers a vast ecosystem, high flexibility, and direct compatibility with C li
 However, due to decades of updates and evolutions in the language while maintaining backward compatibility, this has led to the coexistence of multiple paradigms and complex features, such as operator overloading, templates, and advanced meta-programming.
 
 In addition to the language complexity, C++ also lacks an official build system and package manager.
-As a consequence, projects rely on third-party tools such as CMake for compiling. One can also look for optional add-ons like Vcpkg(https://github.com/microsoft/vcpkg) and Conan(https://conan.io/) for dependency management.
+As a consequence, projects rely on third-party tools such as CMake for compiling. One can also look for optional add-ons like Vcpkg \citep{microsoftvcpkg} and Conan \citep{conanio} for dependency management.
 
 There is substantial evidence of long compile times for large codebases, often related to the heavy usage of templates.
-A Linköping University thesis analyzing industrial C++ modules found that some modules can take "over an hour of CPU time each to compile"(https://www.diva-portal.org/smash/get/diva2:1671584/FULLTEXT01.pdf).
-Template instantiation has been shown to cause exponential compile-time growth(https://randomascii.wordpress.com/2014/03/10/making-compiles-slow/), and Microsoft Build Insights tools document that heavy template use can "noticeably slow down your build"(https://learn.microsoft.com/en-us/cpp/build-insights/tutorials/build-insights-template-view?view=msvc-170)
+A Linköping University thesis analyzing industrial C++ modules found that some modules can take "over an hour of CPU time each to compile" \citep{mivelli2022analyzing}.
+Template instantiation has been shown to cause exponential compile-time growth \citep{dawson2014makingcompilesslow}, and Microsoft Build Insights tools document that heavy template use can "noticeably slow down your build" \citep{microsoft2025buildinsights}
 Such long compile times can dominate the edit-compile feedback loop, significantly impacting developer productivity.
 
 Odin, in contrast, provides a simple and integrated build system: even complex projects can be compiled with a single command (\texttt{odin build .}).
@@ -462,16 +460,16 @@ However, when required, they can be integrated simply by placing the library wit
 Compile times are also significantly faster than in C++.
 
 With respect to memory management, both languages adopt explicit approaches.
-Modern C++ often relies on smart pointers and the RAII(\textit{Resource Acquisition Is Initialization})(Chapter 2 “Basic facilities,” especially Section 2.7 “Constructors and Destructors The C++ Programming Language) model, in which each object is automatically deallocated when it goes out of scope.
+Modern C++ often relies on smart pointers and the RAII(\textit{Resource Acquisition Is Initialization}) \citep{stroustrup2013cplusplus} model, in which each object is automatically deallocated when it goes out of scope.
 Odin, instead, emphasizes the usage of custom allocators, such as arenas, to control the lifetimes of memory regions.
 This shifts ownership from the individual object to the allocator, offering more flexibility to the developer.
 
 \subsubsection*{Odin vs Rust}
 
-Rust is another modern alternative to C/C++ languages, focusing on memory and thread safety, which are guaranteed at compile time through the ownership and borrow checker system(https://cseweb.ucsd.edu/~yiying/RustStudy-PLDI20.pdf).
+Rust is another modern alternative to C/C++ languages, focusing on memory and thread safety, which are guaranteed at compile time through the ownership and borrow checker system \citep{qin2020understanding}.
 By statically preventing invalid aliasing and mutation, Rust can help developers avoid common errors in C and C++ codebases. However, this strictness can increase the learning curve and slow initial prototyping.
-Moreover, Rust resolves the fragmentation of C/C++ build tooling by providing Cargo(https://doc.rust-lang.org/cargo/) as both a formal build system and package manager, enabling developers to compile projects and manage dependencies with a single, unified workflow.
-Nevertheless, Rust codebases heavily rely on generics, just like C++ templates, which, due to the monomorphization (https://rustc-dev-guide.rust-lang.org/backend/monomorph.html), can lead to both long compile times and big binaries.
+Moreover, Rust resolves the fragmentation of C/C++ build tooling by providing Cargo \citep{rust_cargo} as both a formal build system and package manager, enabling developers to compile projects and manage dependencies with a single, unified workflow.
+Nevertheless, Rust codebases heavily rely on generics, just like C++ templates, which, due to the monomorphization \citep{rustc_monomorph}, can lead to both long compile times and big binaries \citep{ayers2022tighten, kobzol2023rustcperf}.
 
 On the other hand, Odin follows a more pragmatic approach; instead of enforcing compile-time safety checks and subsequently leading to architecture restrictions, it entrusts developers with explicit memory management and code architecture. Even though this responsibility comes with greater complexity and potential memory safety issues, Odin provides constructs that simplify day-to-day low-level tasks and ease the debugging process. For example, Odin's language integrates support for the structure-of-arrays transformation, linear-algebra primitives, graphics API bindings, and custom allocators, which in Rust would require the use of third-party dependencies and macros, decreasing code readability and increasing compile times.
 
@@ -480,6 +478,10 @@ On the other hand, Odin follows a more pragmatic approach; instead of enforcing 
 
 \subsection{Industry Adoption}
 
-Although Odin is a relatively new programming language, it is already the primary language for Janga FX. Janga FX has developed a set of applications focused on real-time effect simulations, including EmberGen, which can generate volumetric fluids such as fire, smoke, and explosions almost instantly. In addition to EmberGen, other tools are available, such as LiquiGen (a liquid simulator) and GeoGen(a terrain generator). All of these products were developed using Odin and are currently utilized by many companies, especially in the gaming industry. Major companies, such as Bethesda, Capcom, and Warner Bros., are among those using it, demonstrating that Odin, although niche, is already in use in production by large companies in the industry.
+Although Odin is a relatively new programming language, it is already the primary language for Janga FX \citep{jangafx2025}.
+Janga FX has developed a set of applications focused on real-time effect simulations, including EmberGen, which can generate volumetric fluids such as fire, smoke, and explosions almost instantly.
+In addition to EmberGen, other tools are available, such as LiquiGen (a liquid simulator) and GeoGen(a terrain generator).
+All of these products were developed using Odin and are currently utilized by many companies, especially in the gaming industry.
+Major companies, such as Bethesda, Capcom, and Warner Bros., are among those using it, demonstrating that Odin, although niche, is already in use in production by large companies in the industry.
 
 TODO(add citations here)
