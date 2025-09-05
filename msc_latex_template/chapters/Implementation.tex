@@ -1,0 +1,13 @@
+\chapter{Implementation}
+
+\section{Technological choices and justifications}
+
+To achieve the established objectives of the introduction, a path tracer renderer was developed using recent technologies to speed up development and maximize performance. The choice of programming language centered on Odin. The language features a minimalist and pragmatic syntax that can reduce implementation efforts without compromising performance. Additionally, Odin provides built-in mechanisms that offer high-performance approaches, including data-oriented design and custom allocators. These characteristics enable the exploration of low-level optimizations in a more accessible manner, as opposed to languages like C/C++, which, although they offer a large ecosystem, often have more complexity that can slow down development.
+
+Given that a path tracer with real-time execution performance is only viable utilizing GPUs, it became natural to explore ray-tracing hardware cores such as RTX from Nvidia. By this, three viable options provide both native ray-tracing support and low-level development: Vulkan, DirectX, and Metal. One requirement for the path tracer renderer is the ability to run on any device with hardware-accelerated backing for ray tracing. Then, Vulkan became the only option available, being the only graphics API that is truly cross-platform.
+
+\section{Architecture}
+
+\section{Shaders Structure}
+
+\section{Memory and Resource Management}

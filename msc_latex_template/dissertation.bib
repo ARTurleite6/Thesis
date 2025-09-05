@@ -1,0 +1,288 @@
+
+% Akenine-Möller, T., Haines, E., & Hoffman, N. (2018). Real-Time Rendering (4th ed.). A K Peters/CRC Press.
+
+@article{Phong1975,
+   abstract = {The quality of computer generated images of three-dimensional scenes depends on the shading technique used to paint the objects on the cathode-ray tube screen. The shading algorithm itself depends in part on the method for modeling the object, which also determines the hidden surface algorithm. The various methods of object modeling, shading, and hidden surface removal are thus strongly interconnected. Several shading techniques corresponding to different methods of object modeling and the related hidden surface algorithms are presented here. Human visual perception and the fundamental laws of optics are considered in the development of a shading rule that provides better quality and increased realism in generated images. © 1975, ACM. All rights reserved.},
+   author = {Bui Tuong Phong},
+   doi = {10.1145/360825.360839},
+   issn = {15577317},
+   issue = {6},
+   journal = {Communications of the ACM},
+   title = {Illumination for Computer Generated Pictures},
+   volume = {18},
+   year = {1975}
+}
+
+
+@article{acton2014data,
+    author = {Acton, Mike},
+    title = {Data-Oriented Design and {C++}},
+    journal = {CppCon},
+    year = {2014},
+    note = {Seminal presentation introducing data-oriented design principles to mainstream programming}
+}
+
+@misc{odin_language,
+  author = {Bill, Ginger},
+  title = {The {Odin} Programming Language},
+  year = {2016},
+  url = {https://odin-lang.org},
+  note = {Accessed: 2024-02-08}
+}
+
+@online{odin2024context,
+    author = {{Odin Language Team}},
+    title = {Implicit Context System - {Odin} Programming Language Documentation},
+    year = {2024},
+    url = {https://odin-lang.org/docs/overview/#implicit-context-system},
+    urldate = {2024-02-08},
+    organization = {Odin Project},
+    note = {Official language documentation describing Odin's unique implicit context system, including memory allocation, logging, and thread local storage features}
+}
+
+@article{khronos2024specification,
+    author = {{Khronos Group}},
+    title = {Vulkan 1.3 Core API Specifications},
+    journal = {Khronos Group Technical Documentation},
+    year = {2024},
+    url = {https://www.khronos.org/registry/vulkan/specs/1.3/html/},
+    urldate = {2024-02-08}
+}
+
+@article{Walewski2019,
+author = {Walewski, Patryk and Gałaj, Tomasz and Szajerman, Dominik},
+year = {2019},
+month = {10},
+pages = {527-544},
+title = {Heuristic based real-time hybrid rendering with the use of rasterization and ray tracing method},
+volume = {17},
+journal = {Open Physics},
+doi = {10.1515/phys-2019-0055}
+}
+
+@online{subtil2019,
+  author = {Subtil, Nuno},
+  title = {From Rasterization to Full Real-Time Path Tracing: The Evolution of Graphical Rendering Techniques},
+  date = {2019-05-28},
+  url = {https://developer.nvidia.com/blog/from-rasterization-to-full-real-time-path-tracing/},
+  note = {[Video]},
+}
+
+
+@book{Marrs2021,
+   abstract = {This book is a must-have for anyone serious about rendering in real time. With the announcement of new ray tracing APIs and hardware to support them, developers can easily create real-time applications with ray tracing as a core component. As ray tracing on the GPU becomes faster, it will play a more central role in real-time rendering. Ray Tracing Gems provides key building blocks for developers of games, architectural applications, visualizations, and more. Experts in rendering share their knowledge by explaining everything from nitty-gritty techniques that will improve any ray tracer to mastery of the new capabilities of current and future hardware. What you'll learn: The latest ray tracing techniques for developing real-time applications in multiple domains. Guidance, advice, and best practices for rendering applications with Microsoft DirectX Raytracing (DXR). How to implement high-performance graphics for interactive visualizations, games, simulations, and more. Who this book is for: Developers who are looking to leverage the latest APIs and GPU technology for real-time rendering and ray tracing. Students looking to learn about best practices in these areas. Enthusiasts who want to understand and experiment with their new GPUs.},
+   author = {Adam Marrs and Peter Shirley and Ingo Wald},
+   doi = {10.1007/978-1-4842-7185-8},
+   journal = {Ray Tracing Gems II},
+   title = {Ray Tracing Gems II},
+   year = {2021},
+}
+
+
+@article{LPS,
+author = {Santos, Luís Paulo and Chalmers, Alan},
+year = {2003},
+month = {08},
+pages = {},
+title = {Parallel Rendering with Radiance}
+}
+
+@misc{Cutler2008,
+  author    = {Barbara Cutler},
+  title     = {Monte Carlo Rendering},
+  year      = {2008},
+  note      = {Lecture Notes, Rensselaer Polytechnic Institute},
+  url       = {https://www.cs.rpi.edu/~cutler/classes/advancedgraphics/S08/lectures/17_monte_carlo.pdf},
+}
+
+@misc{Veach1997,
+   author = {Eric Veach},
+   title = {ROBUST MONTE CARLO METHODS FOR LIGHT TRANSPORT SIMULATION},
+   year = {1997},
+}
+
+
+@misc{Walter2007,
+   abstract = {Microfacet models have proven very successful for modeling light reflection from rough surfaces. In this paper we review microfacet theory and demonstrate how it can be extended to simulate transmission through rough surfaces such as etched glass. We compare the resulting transmission model to measured data from several real surfaces and discuss appropriate choices for the microfacet distribution and shadowing-masking functions. Since rendering transmission through media requires tracking light that crosses at least two interfaces, good importance sampling is a practical necessity. Therefore, we also describe efficient schemes for sampling the microfacet models and the corresponding probability density functions.},
+   author = {Bruce Walter and Stephen R Marschner and Hongsong Li and Kenneth E Torrance},
+   doi = {https://dl.acm.org/doi/10.5555/2383847.2383874},
+   journal = {Eurographics Symposium on Rendering},
+   keywords = {(according to ACM CCS): I37 [Three-Dimensional Graphics and Realism]: Keywords: Refraction,Cook-Torrance Model,Global Illumination,Microfacet BTDF,Monte Carlo Sampling},
+   title = {Microfacet Models for Refraction through Rough Surfaces},
+   year = {2007},
+}
+
+
+@article{Bitterli2020,
+   abstract = {Efficiently rendering direct lighting from millions of dynamic light sources using Monte Carlo integration remains a challenging problem, even for off-line rendering systems. We introduce a new algorithm - -ReSTIR - -that renders such lighting interactively, at high quality, and without needing to maintain complex data structures. We repeatedly resample a set of candidate light samples and apply further spatial and temporal resampling to leverage information from relevant nearby samples. We derive an unbiased Monte Carlo estimator for this approach, and show that it achieves equal-error 6×-60× faster than state-of-the-art methods. A biased estimator reduces noise further and is 35×-65× faster, at the cost of some energy loss. We implemented our approach on the GPU, rendering complex scenes containing up to 3.4 million dynamic, emissive triangles in under 50 ms per frame while tracing at most 8 rays per pixel.},
+   author = {Benedikt Bitterli and Chris Wyman and Matt Pharr and Peter Shirley and Aaron Lefohn and Wojciech Jarosz},
+   doi = {10.1145/3386569.3392481},
+   issn = {15577368},
+   issue = {4},
+   journal = {ACM Transactions on Graphics},
+   keywords = {photorealistic rendering,real-time rendering,resampled importance sampling,reservoir sampling},
+   month = {7},
+   publisher = {Association for Computing Machinery},
+   title = {Spatiotemporal reservoir resampling for real-time ray tracing with dynamic direct lighting},
+   volume = {39},
+   year = {2020},
+}
+
+@book{shirley2020raytracing,
+    author = {Shirley, Peter},
+    title = {Ray Tracing in One Weekend},
+    year = {2020},
+    publisher = {Realtimerendering.com},
+    series = {Ray Tracing Minibooks Series},
+    volume = {1}
+}
+
+@article{whitted-1980,
+	author = {Whitted, Turner},
+	journal = {Communications of the ACM},
+	month = {6},
+	number = {6},
+	pages = {343--349},
+	title = {{An improved illumination model for shaded display}},
+	volume = {23},
+	year = {1980},
+	doi = {10.1145/358876.358882},
+	url = {https://doi.org/10.1145/358876.358882},
+}
+
+@article{cook-1984,
+	author = {Cook, Robert L. and Porter, Thomas and Carpenter, Loren},
+	journal = {ACM SIGGRAPH Computer Graphics},
+	month = {1},
+	number = {3},
+	pages = {137--145},
+	title = {{Distributed ray tracing}},
+	volume = {18},
+	year = {1984},
+	doi = {10.1145/964965.808590},
+	url = {https://doi.org/10.1145/964965.808590},
+}
+
+@misc{
+    PBR,
+    year = {2023},
+    author = {Matt Pharr},
+	title = {{Physically based rendering: From theory to implementation}},
+	url = {https://www.pbrt.org/},
+}
+
+@misc{caulfield-2022,
+	author = {Caulfield, Brian},
+	month = {11},
+	title = {{What is Path tracing? | NVIDIA blog}},
+	year = {2022},
+	url = {https://blogs.nvidia.com/blog/what-is-path-tracing/},
+}
+
+@article{Kajiya1986,
+   abstract = {We present an integral equation which generalizes a variety of known rendering algorithms. In the course of discussing a monte carlo solution we also present a new form of variance reduction, called Hierarchical sampling and give a number of elaborations shows that it may be an efficient new technique for a wide variety of monte carlo procedures. The resulting rendering algorithm extends the range of optical phenomena which can be effectively simulated.},
+   author = {James T. Kajiya},
+   doi = {10.1145/15886.15902},
+   issn = {0097-8930},
+   issue = {4},
+   journal = {ACM SIGGRAPH Computer Graphics},
+   keywords = {computer graphics,distributed ray tracing,raster graphics~ ray tracing~ radios-ity~ monte carlo,variance reduction},
+   month = {8},
+   pages = {143-150},
+   title = {The rendering equation},
+   volume = {20},
+   url = {https://dl.acm.org/doi/10.1145/15886.15902},
+   year = {1986},
+}
+
+
+@book{akenine-moller-1997,
+	author = {Akenine-Moller, Tomas and Moller, Tomas and Haines, Eric},
+	month = {1},
+	title = {{Real-Time renderiNg}},
+	year = {1997},
+	url = {https://ci.nii.ac.jp/ncid/BA58173529},
+}
+
+@book{KeR88
+  , author    =	{B.W. Kernighan and D.M. Ritchie}
+  , title     =	{The C Programming Language (ANSI C)}
+  , edition   =	{2nd}
+  , publisher =	{Prentice Hall Software series}
+  , year      =	{1988}
+  , keywords  = {Programming, Imperative}
+}
+@book{BW88
+  , noAUTHOR = "Richard Bird and Philip Wadler"
+  , author    = "R. Bird and P. Wadler"
+  , TITLE = "Introduction to Functional Programming"
+  , publisher = "Prentice-Hall"
+  , YEAR = "1988"
+  , keywords  = {Programming, Functional}
+}
+@book{GRM97
+  , title     = {The LaTeX Graphics Companion}
+  , author    = {Michel Goossens and Sebastian Rahtz and Frank Mittelbach}
+  , publisher = {Addison-Wesley}
+  , year      = {1997}
+  , note      = {ISBN 0-201-85469-4}
+  , keywords  = {LaTeX, Programming, Graphics}
+}
+@book{Fl99
+  , title     =   {Java in a Nutshell}
+  , author=   {D. Flanagan}
+  , publisher =   {O'Reilly \& Associates}
+  , edition=  {3rd}
+  , year  =   {1999}
+  , keywords  = {Java, Programming, OO}
+}
+@book{La86
+  , KEY = "La86"
+  , AUTHOR = "L. Lamport"
+  , TITLE = "\LaTeX\ --- A Document Preparation System"
+  , PUBLISHER = "Addison-Wesley Publishing Company"
+  , EDITION = "\nth5"
+  , YEAR = "1986"
+  , keywords  = {LaTeX}
+}
+
+@misc{khronos_vulkan_spec_2025,
+  title = {Vulkan® 1.4 - A Specification},
+  author = {{Khronos Group}},
+  year = {2025},
+  url = {https://docs.vulkan.org/spec/latest/index.html},
+  note = {Accessed: 2025}
+}
+
+@misc{vulkan_introduction_2023,
+  title = {Introduction :: Vulkan Documentation Project},
+  author = {{Khronos Group}},
+  year = {2023},
+  month = {February},
+  url = {https://docs.vulkan.org/spec/latest/chapters/introduction.html},
+  note = {Accessed: 2025}
+}
+
+@misc{khronos_vulkan_basics,
+  title        = {Vulkan Basics},
+  author       = {{Khronos Group}},
+  year         = {2025},
+  url          = {https://docs.vulkan.org/samples/latest/samples/vulkan_basics.html},
+  note         = {Accessed: 2025-09-04}
+}
+
+@book{sellers_vulkan_guide,
+  title        = {Vulkan Programming Guide: The Official Guide to Learning Vulkan},
+  author       = {Graham Sellers and John Kessenich},
+  publisher    = {Addison-Wesley},
+  year         = {2016},
+  isbn         = {978-0134464541}
+}
+
+@book{akenineRTR4,
+  title        = {Real-Time Rendering, Fourth Edition},
+  author       = {Tomas Akenine-M{\"o}ller and Eric Haines and Naty Hoffman},
+  publisher    = {CRC Press},
+  year         = {2018},
+  isbn         = {978-1138627000}
+}
