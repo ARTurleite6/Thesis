@@ -40,7 +40,7 @@ Early approximations such as \citet{whitted-1980} simplified the integral by tra
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.4\textwidth]{msc_latex_template/images/figures/Whitteds-idea-of-the-ray-tracing-algorithm.jpg}
+\includegraphics[width=0.4\textwidth]{images/figures/Whitteds-idea-of-the-ray-tracing-algorithm.jpg}
 \caption{Whitted ray tracing. From \citep{Walewski2019}}
 \label{fig:whitted_raytracing}
 \end{figure}
@@ -271,7 +271,7 @@ This model enables better parallelization, allowing developers to record multipl
 
 \item \textbf{Synchronization Primitives}: In Vulkan, commands are guaranteed to be executed in the order they were recorded.
 For example, if two commands A and B are recorded sequentially, Vulkan guarantees that it begins the execution of A and then B.
-However, the completion of these two commands is not necessarily in strict order (https://www.khronos.org/blog/understanding-vulkan-synchronization, https://docs.vulkan.org/spec/latest/chapters/synchronization.html, https://www.sctheblog.com/blog/vulkan-synchronization/, https://www.kdab.com/synchronization-in-vulkan/).
+However, the completion of these two commands is not necessarily in strict order \citep{khronos2025sync, sctheblog2025sync, kdab2025sync}.
 
 A typical case is when a command A writes into a buffer (e.g., compute shader) and command B reads from that buffer (e.g., fragment shader).
 Without explicit synchronization, there is no guarantee that the data written from the execution of A will be visible when B performs the read.
@@ -280,7 +280,7 @@ To ensure correct ordering and data visibility, developers must use synchronizat
 
 \subsection{Ray Tracing Support}
 
-In response to the growing interest in GPU-based Ray Tracing implementations, as well as hardware advancements such as RT(RTX) cores from NVIDIA, Vulkan introduced native support for Ray Tracing through a set of extensions(https://docs.vulkan.org/guide/latest/extensions/ray_tracing.html). This support includes:
+In response to the growing interest in GPU-based Ray Tracing implementations, as well as hardware advancements such as RT(RTX) cores from NVIDIA, Vulkan introduced native support for Ray Tracing through a set of extensions \citep{vulkan_raytracing_extension}. This support includes:
 
 \begin{itemize}
 \item Ray Tracing Pipeline, with dedicated shaders (Ray Generation, Closest Hit, Miss, and others) -- part of \textbf{VK\_KHR\_ray\_tracing\_pipeline} extension
@@ -294,17 +294,17 @@ Currently, other modern graphics APIs, such as \textbf{Metal} from Apple and \te
 Their main distinction lies in platform availability:
 
 \begin{itemize}
-\item \textbf{Metal} is proprietary to Apple(https://developer.apple.com/documentation/metal) and restricted to its ecosystem (iOS, macOS, etc.).
-\item \textbf{DirectX 12} is a Microsoft-exclusive API(https://learn.microsoft.com/en-us/windows/win32/direct3d12/directx-12-programming-guide), available only on Windows and Xbox platforms.
+  \item \textbf{Metal} is proprietary to Apple \citep{apple_metal} and restricted to its ecosystem (iOS, macOS, etc.).
+  \item \textbf{DirectX 12} is a Microsoft-exclusive API \citep{microsoft_dx12}, available only on Windows and Xbox platforms.
 \end{itemize}
-In contrast, Vulkan remains a truly cross-platform API, supporting multiple operating systems, including Windows, Linux, Android, consoles, and macOS/iOS through the use of MoltenVK(https://moltengl.com/moltenvk/) translation layer.
+In contrast, Vulkan remains a truly cross-platform API, supporting multiple operating systems, including Windows, Linux, Android, consoles, and macOS/iOS through the use of MoltenVK \citep{moltenvk2025} translation layer.
 
 \subsection{Industry adoption}
 
 Vulkan has recently become popular in the gaming industry, particularly for real-time rendering techniques such as path tracing.
 Game engines, such as Unreal Engine and Unity, already provide native Vulkan Backends, allowing developers to leverage Vulkan's capabilities directly within their projects.
 
-Several commercial titles now ship with a Vulkan-based renderer. Examples of this are Wolfenstein II: The New Colossus, Doom Eternal, and Red Dead Redemption 2, which often match or exceed DirectX 12 performance in benchmarks (https://www.kitguru.net/gaming/dominic-moass/vulkan-vs-dx12-red-dead-redemption-2-pc-performance-analysis/).
+Several commercial titles now ship with a Vulkan-based renderer. Examples of this are Wolfenstein II: The New Colossus, Doom Eternal, and Red Dead Redemption 2, which often match or exceed DirectX 12 performance in benchmarks \citep{moass2025vulkanvsdx12}.
 Beyond engines and game engines, middleware and SDKs have emerged to accelerate Vulkan ray tracing: NVIDIA's vk\_raytracing\_tutorial\_KHR and AMD's RadeonRays SDK provide sample frameworks that simplify the integration of hardware-accelerated ray tracing into custom renderers.
 Vulkan has also become a crucial platform for real-time path tracing. An important example is Quake II RTX, developed by NVIDIA, which runs a full path-traced renderer using Vulkan ray tracing extensions (cite docs from NVIDIA)
 
