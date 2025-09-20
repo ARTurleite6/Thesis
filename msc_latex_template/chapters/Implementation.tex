@@ -1,13 +1,142 @@
 \chapter{Implementation}
 
-\section{Technological choices and justifications}
+For this dissertation, we will implement a real-time global illumination renderer based on the path tracing algorithm, utilizing the following tools:
 
-To achieve the established objectives of the introduction, a path tracer renderer was developed using recent technologies to speed up development and maximize performance. The choice of programming language centered on Odin. The language features a minimalist and pragmatic syntax that can reduce implementation efforts without compromising performance. Additionally, Odin provides built-in mechanisms that offer high-performance approaches, including data-oriented design and custom allocators. These characteristics enable the exploration of low-level optimizations in a more accessible manner, as opposed to languages like C/C++, which, although they offer a large ecosystem, often have more complexity that can slow down development.
+\begin{itemize}
+    \item \textbf{Odin} as the primary programming language.
+    \item \textbf{Python} as a scripting language.
+    \item \textbf{Vulkan} Graphics API.
+    \item \textbf{GLFW} for window, surface creation and input management.
+    \item \textbf{VMA} library for Vulkan memory management.
+    \item \textbf{ImGUI} library for the UI rendering.
+    \item \textbf{SPIRV-Cross} for shader reflection.
+\end{itemize}
 
-Given that a path tracer with real-time execution performance is only viable utilizing GPUs, it became natural to explore ray-tracing hardware cores such as RTX from Nvidia. By this, three viable options provide both native ray-tracing support and low-level development: Vulkan, DirectX, and Metal. One requirement for the path tracer renderer is the ability to run on any device with hardware-accelerated backing for ray tracing. Then, Vulkan became the only option available, being the only graphics API that is truly cross-platform.
+The purpose of this renderer is to function as a application, enabling users to provide a specific scene for rendering.
+It will utilize a pre-defined set of shaders to achieve this.
+Additionally, this renderer will provide a user interface, allowing users to configure various settings in real-time, such as the object's material, their positions, and other scene parameters.
 
 \section{Architecture}
 
-\section{Shaders Structure}
+The application follows a layered architecture philosophy, see \ref{fig:macro_diagram}, where each layer has well-defined responsibilities and minimal dependencies in implementation details.
+The frontend layer is responsible for the application-specific functionality - user interface management, scene management and camera control systems - being completely independent on the used graphics API.
+The middle layer serves as an orchestrator, meaning that, receiving the scene and camera from the frontend layer, it will create the necessary resources and perform the rendering process while still maintaining a high level of abstraction from platform-specific code.
+The backend layer provides a clean abstraction over the Vulkan-specific code, allowing for an easier substitution of the graphics API if needed without affecting the rest of the application.
+This architecture can provide better code maintainability, still allowing the access for the Vulkan raytracing capabilities.
 
-\section{Memory and Resource Management}
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\textwidth]{images/figures/Macro_diagram.png}
+\caption{Macro Architecture Diagram}
+\label{fig:macro_diagram}
+\end{figure}
+
+After establishing the macro architecture, it is essential to breakdown how these components interact during both application initialization and frame execution.
+The application workflow can be divided into two different sections: state initialization and frame rendering.
+
+\subsubsection{State initialization}
+The application starts by receiving a JSON scene definition from the user.
+This file includes the specification of the objects, including their shape and placement on the scene, and material properties.(include a json file example)
+The frontend layer then parses this JSON and convertes into an internal representation of the scene, still being graphics API agnostic.
+
+Once parsed, the scene is passed to the renderer component, which comunicating with the Backend layer, transforms the scene into a GPU-friendly format.
+This transformation includes creation of the necessary resources such as: vertex and index buffers for the meshes, and most importantly, acceleration structures(Bottom-Level and Top-Level BVH) required for efficient ray-scene intersection evaluation.
+
+During these phase, the renderer also sets up all the required resources for the raytracing pipeline, such as descriptor sets, pipeline layouts and the raytracing pipeline itself.
+This setup is going to be dicussed in more detail in the next sections.
+
+\subsubsection{Frame rendering}
+
+During each frame execution, the renderer records a sequence of GPU operations by recording commands into Vulkan command buffers.
+These commands include the update of camera uniform buffers, BVH updates in case there was scene modifications and the execution of a Raytracing pipeline which performs the core of the ray intersection and scene shading.
+
+The raytracing shaders implement the Monte Carlo path tracing algorithm, computing radiance for each pixel. The resulting frame is then accumulated with previously rendered frames, enabling progressive image improvement over time.
+This accumulation allows the user to observe real-time convergence as the noice reduces with each rendered frame.
+
+TODO: add a diagram of the frame execution here.
+
+\subsection{Components}
+After discussing the macro architecture and the application workflow, it is important to breakdown the components that make up each layer of the architecture.
+This section will cover the main components of each layer, their responsibilities and how they interact with each other, discussing the main design decisions made during the implementation.
+
+\subsubsection{Frontend Layer}
+
+// TODO: insert a frontend diagram in here.
+
+The frontend layer is responsible for the application-specific functionalily, being completely independent of the graphics API used.
+
+It is composed by the following components:
+
+\begin{itemize}
+  \item \textbf{Application}: Responsible for the initialization of the window, scene, camera and renderer.
+    It also handles the main application loop, as well as processing the user input and delegating camera control over to the Camera Controller.
+
+  \item \textbf{Camera Controller}: Responsible to handle the user input and update the camera position and orientation accordingly.
+
+  \item \textbf{Camera}: Represents the camera in the scene, providing view and projection matrices.
+
+  \item \textbf{Scene}: Represents the scene, containing all the objects, meshes, ligths and materials.
+    The detailed representation and organization of scene components will be discussed in more detail in \ref{subsec:scene-representation}. TODO: See this
+\end{itemize}
+
+\subsubsection{Scene Representation}\label{subsec:scene-representation}
+This section will cover the internal representation of the scene, including the organization of meshes, materials and objects, discussing the main design decisions made during the implementation.
+
+The scene is represented by the \texttt{Scene} structure, which contains a list of \texttt{Mesh}, \texttt{Material} and \texttt{Object} structures.
+
+The \texttt{Mesh} structure represents the geometry of a specific shape, e.g. a sphere or a cube, containing the vertex and index data.
+The vertex data includes the data of all the vertices that make up the mesh, including position, normal, and eventually textures coordinates for texture mapping.
+
+The \texttt{Material} structure represents the material properties of an object, including albedo, roughness, metallic and emissive properties.
+This properties are used during the shading process to determine how light interacts with the surface of the object.
+
+The \texttt{Object} structure utilizes the \texttt{Mesh} and \texttt{Material} structures to represent an instance of a mesh in the scene.
+Aditionally it contains a transformation matrix, in order to place the object in the desired position, orientation and scaling on the scene.
+In order to reduce memory usage and avoid data duplication, instead of each object store the data for the corresponding mesh and material, it stores an index for both properties.
+This way, multiple objects can share the same mesh and material, improving memory efficiency and reducing data redundancy.
+
+All this objects also come with a name for easier identification both for debugging and for user interaction through the UI.
+
+\subsubsection{Renderer Layer}
+
+The renderer layer, despite small in number of components, is the most important part of the application, being responsible for the rendering of the scene using the path tracing algorithm implemented on the raytracing shaders.
+It is composed by two components: the \texttt{Raytracing Renderer} and the \texttt{GPU Scene}.
+
+The \texttt{Raytracing Renderer} is the primary component of the renderer layer, providing the main interface for the application to interact with the rendering process.
+It provides the following functions:
+
+\begin{itemize}
+    TODO explicar cada uma das funcoes, e explicar o que fazem de um mode geral
+\end{itemize}
+
+The \texttt{GPU Scene} represents the "compiled" version of the Scene discussed in \ref{subsec:scene-representation}, being optimized for the GPU.
+Given a Scene, it creates the necessary resources needed for the rendering process.
+This resources include the vertex and index buffers for each meshes, the acceleration structures(Bottom-Level and Top-Level BVH) for efficient ray-scene intersection evaluation, as well as the storage buffers for the scene data.
+
+Antes de ir muito especifico falar da implementacao, falar primeiro sobre um pequeno diagrama de componentes onde tempos a parte da CPU ou a "esquerda" do Rendere
+e do outro lado termos as Vulkan abstractions. Portanto falar Graphics Abstraction, Renderer e Application.
+Depois falar um bocado especifico da Application. Mostrar um diagrama de "classes" desta parte e explicar as decisoes importantes:
+    - ter uma mesh partilhada, que depois  e indexada em cada objecto(melhorar uso de memoria, reducao de dados repetidos, etc.), materiais etc.
+Depois falar um bocado do Renderer, aqui nao vai dar para falar muito, para ja falar mais sobre as funcoes que este disponibiliza e o que faz de um modo geral
+
+Depois falar da GPU abstraction, falamos de que nesta zona para melhorar o codigo em termos de boilerplate foram feitos bastantes funcoes para abstrair Vulkan Code
+Depois falar do boilerplate associado a criar uma pipeline, falar de como automatizamos isto com shader reflection, e ao mesmo tempo reutilizar recursos
+com o Resource Management como DescriptorSets, DescriptorSetLayouts, Pipeline, etc.
+
+Aqui para simplificar a explicacao toda, secalhar adicionarmos o diagrama de aquitetura, mas que nao precisa de ser muito especifico, seguindo toddas as estruturas da aplicacao,
+explicando principalmente o fluxo de dados desde a cena ate a sua renderizacao no final.
+
+Ou seja falar do entry point do renderer, a Application, que sera responsavel pela criacao de janela, CPU Scene, Camera e Renderer.
+E tambem uma estrutura responsavel pelo controlo da camera na resposta de inputs do utilizador. Este modulo nao tem qualquer tipo de de interacao com vulkan, apenas delega chamadas ao Vulkan atraves do Renderer.
+
+Renderer: Modulo mais importante do path tracer, resposnavel pela renderizacao de uma cena passada na funcao renderer\_set\_scene, compilando esta cena para uma versao otimizada para a GPU.
+Atraves da GPU Scene e criacao de recursos como imagens e pipelines de raytracing, renderiza a cena numa imagem, que depois e copiada para a Swapchain, sendo apresentada no display.
+
+GPU Scene: Estrutura responsavel pela representacao da CPU scene, na GPU, criando buffer para as meshes e dados relevantes necessarios para a renderizacao. E tambem aqui que sao criadas as estruturas de aceleracao de Vulkan.
+Secalhar explicar um bocadinho como este processo e feito.
+
+Resource Management:
+
+Pipeline de Rendering: Explicar todo o processo de inicializacao de shaders, que atraves de reflection usando o SPIRV\-Cross, criando recursos como pipelines, descriptor sets, descriptor set layouts, etc.
+\section{Rendering modules}
+falar dos shaders, e como eles estao implementados de forma a forncecer um path tracer.
