@@ -9,36 +9,11 @@ Rasterization is nowadays the most widely used rendering method. At its core, ra
 
 Recent technological advances with appearance of GPUs such as NVIDIA RTX and APIs such as Vulkan, which can take advantage of these hardware advancements, have begun to make real-time path-tracing viable. Ray-tracing computations, including ray-object intersections and acceleration frameworks, have received a performance boost by this new specialized hardware. These new developments suggest that the historical trade-offs between performance and visual quality can start to be reconciled by the combination of specialized hardware and efficient software.
 
-\begin{comment}
-In computer graphics, two prominent rendering techniques are rasterization and ray tracing. Rasterization determines the color of a pixel based on the object's properties and direct illumination. In contrast, ray tracing—precisely path tracing, which will be our focus—works by tracing light rays from the camera into the scene. This method simulates the path of these rays as they interact with objects. Each ray's path considers the material properties of the intersected surfaces, resulting in a more realistic image.
-Path tracing is a global illumination algorithm that collects and deposits color information along each ray as it bounces around the scene. Implying that all objects can influence the color of other objects, leading to more lifelike results. Because path tracing simulates the behavior of light, it can produce realistic effects, including complex reflections, refractions, soft shadows, and ambient occlusion. However, this level of realism comes at a significantly higher computational cost than rasterization.
-
-As demand grows for more immersive experiences, there is an increasing need for cinematographic-quality graphics in real-time applications, including video games, virtual reality, and simulations. This demand has led to innovations in developing ray tracing acceleration hardware, such as NVIDIA RTX, which features cores designed to accelerate the necessary calculations. Consequently, APIs like Vulkan and DXR(DirectX Ray tracing) have become essential for implementing efficient ray tracing, leveraging the benefits of this hardware evolution.
-
-Moving into GPU-accelerated ray tracing was an essential step in the rendering technology. Unlike CPUs, which execute tasks sequentially, GPUs can handle thousands of tasks concurrently—a necessity for path tracing, where we can compute each ray's trajectory independently, especially with improvements including the aforementioned NVIDIA RTX GPUs. These GPUs include specialized cores enabling ray-tracing calculations, such as the ray-triangle intersection. APIs like Vulkan provide direct access to RTX GPUs' features through abstractions like the ray tracing generation shaders, closest-hit shaders, and acceleration structures. This new technology allowed for real-time path tracing, considered impossible until then.
-
-Odin is a modern, statically typed systems programming language created by Ginger Bill. It is used professionally by Janga FX, a company dedicated to developing programs that provide real-time effects, such as fire. Odin adopts a data-oriented design that aligns with computer architecture to achieve better performance, providing powerful constructs useful for this paradigm, such as array structure.
-
-Odin addresses common challenges developers face using more widely known computer graphics languages like C and C++. Featuring a cleaner syntax, simplicity, and built-in support for linear algebra and array programming, it offers the same performance and control over memory. It also provides capabilities for interoperability with C libraries, meaning that there is already a strong ecosystem for graphics programming.
-
-\end{comment}
-
 \section{Motivation}
 
 Traditional graphics programming was heavily focused on using C++ programming language while using already established APIs such as OpenGL. This approach has been proven to give great performance, but at the cost of complexity and maintainability. The introduction of NVIDIA RTX come with new possibilities for real-time path tracing, but in order to utilize this hardware requires new approaches on graphics programming.
 
 While hardware capable of great performance is evolving, new systems programming languages are emerging such as Odin, Rust, and Zig. Odin is a programming language that offers the ability to write readable and maintainable code without sacrificing its performance. It is a language that also offers new programming features that prove to be extremely useful, especially when talking about graphics programming. Despite all this, no research was conducted to investigate how these new languages can leverage specialized hardware such as RTX.
-
-\begin{comment}
-With technological advancements and the appearance of the modern GPUs like the NVIDIA RTXs which provide hardware that can accelerate the ray-tracing calculations. This advancement makes path-tracing possible to be a viable option for real-time applications.
-
-Path tracing can deliver such realistic graphics, but the enormous computational power requirement makes it almost impossible to implement in a real-time environment. The need for photorealistic graphics for modern applications, such as video games, pushes developers to shift its implementation from the CPU to the GPU, as the CPU lacks the parallelism to handle millions of rays per frame required in real-time path tracing.
-
-Modern GPUs offer accelerated hardware for ray-tracing calculations, making it compelling to use technologies that can take advantage of these architectures. With this comes the need to use APIs like Vulkan. Being a low-level graphic API, it gives the developer more control over GPU resources, such as memory allocations, synchronization, and command buffers. Furthermore, its support for ray-tracing extensions allows developers to leverage the power of the enhancements on modern GPUs, such as the ray-tracing cores. Vulkan also supports multithreaded execution and recording of command buffers, which stands particularly valuable as path tracing is an algorithm with a highly parallelizable nature.
-
-The most widely used language in computer graphics is C/C++, which is around 30 years old. The longevity of this language makes it both powerful and mature, but makes it very complex for newcomers. Considering this, this dissertation will focus on using the Odin programming language, as it gives most of the power of C/C++ while providing modern features, particularly for graphics programming matters, while giving a nicer user experience by its simplicity.
-
-\end{comment}
 
 \section{Goals}
 

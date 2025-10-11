@@ -1,55 +1,54 @@
 \chapter{Implementation}
 
-This chapter discusses the implementation details of the real-time global illumination renderer developed for this dissertation, utilizing the following tools:
+The implementation details of the real-time global illumination renderer developed in the context of this dissertation utilizes the following tools:
 
 \begin{itemize}
-    \item \textbf{Odin} as the primary programming language.
-    \item \textbf{Python} as a scripting language.
-    \item \textbf{Vulkan} as the Graphics API.
+    \item \textbf{Odin}, as the primary programming language.
+    \item \textbf{Python}, as a scripting language.
+    \item \textbf{Vulkan}, as the Graphics API.
     \item \textbf{GLFW} for window, surface creation and input management.
     \item \textbf{VMA} library for Vulkan memory management.
     \item \textbf{ImGUI} library for the UI rendering.
     \item \textbf{SPIRV-Cross} for shader reflection.
 \end{itemize}
 
-The purpose of this renderer is to serve as an application, enableing users to provide a specific scene for rendering.
-It will perform this goal by utilizing a pre-defined set of shaders, that implement the path tracing algorithm.
-Additionally, this renderer will provide a user interfaace, allowing users to configure various settings in real-time, for instance,
-one can modify the objects' materials, their positions, as well as other scene parameters.
-This allows users to interactively explore different configurations and observe the effects on the rendered output.
+The implementation source code is available freely at \url{github.com/ARTurleite/Raytracer}. The purpose of this renderer is to serve as an application where users can provide a specific scene for rendering through the CLI. A user interface 
+is also provided to allow customization of various parameters in real-time, such as object materials and positions, as well as other scene attributes. To be able to complete the rendering process, 
+it utilizes a pre-defined set of shaders, responsible for the path tracing algorithm itself. All of this was planned with the aim of allowing users to interactively explore different configurations and analyze the effects on the rendered output. 
 
 \section{Architecture and General System Structure}
 
 \subsection{Architecture Philosophy and Layers}
 
-The renderer application follows a modular architecture, dividing the application into layers, with the objective of promoting code reusability, maintainability, and separation of concerns.
-This approach is particulary important when not only is important to measure the renderer performance, but also the ease of development offered by the technological ecosystem - Vulkan and Odin.
+The renderer application follows a modular architecture, dividing the application into layers, with the objective of promoting code reusability, maintainability and separation of concerns.
+This comes as a great advantage, specifically when measuring the renderer performance is a priority while keeping the development as simple as the technological ecosystem allows. 
 
-This architecture follows a structure of 3 different layers - Frontend, Renderer and Backend - shown in Figure \ref{fig:macro_diagram}.
-Each layer has its own responsibilities and interacts with each other in a well-defined manner.
-This separation allows for a better adaptability to changes in an isolated manner, without affecting the rest of the application (e.g., adding support for another graphics API).
+This architecture is composed by 3 different layers - Frontend, Renderer and Backend - shown in Figure \ref{fig:macro_diagram}.
+Each layer has its own responsibilities and interacts with one another in a well-defined manner.
+The separation allows for a better adaptability to changes in an isolated manner, without affecting the rest of the application (e.g., adding support for another graphics API).
 
 \subsubsection{Layers Overview}
 \begin{itemize}
-  \item \textbf{Frontend Layer}: Responsible for the application-specific logic and interaction with the user.
-  It is responsible for the management of the window and input (by using the library \texttt{GLFW}), and by rendering the user interface (by using the library \texttt{ImGUI} and the Renderer Layer).
+  \item \textbf{Frontend Layer}: Responsible for the application-specific logic and interactions with the user.
+  This means it is responsible for the management of the window and input (by using the library \texttt{GLFW}), and by rendering the user interface (by using the library \texttt{ImGUI} and the Renderer Layer).
   It also manages resources such as the camera, scene - objects, materials and meshes - without any dependency on the graphics API being used.
-  The objective is for this layer to be completely independent on the graphics API being used and use the \texttt{Renderer} for the rendering logic.
 
   \item \textbf{Renderer Layer}: 
-    This layer acts as a bridge between the frontend and backend layers. 
-    It is responsible to, by receiving the scene and camera from the frontend, to allocate the necessary resources such as buffers, acceleration structures and the ray tracing pipeline by using the \texttt{Backend Layer}.
+    Acts as a bridge between the frontend and backend layers. 
+    It is responsible to, by receiving the scene and camera from the frontend, allocate the necessary resources such as buffers, acceleration structures and the ray tracing pipeline by using the \texttt{Backend Layer}.
     This layer implements the core of the path tracing algorithm, by using the ray tracing capabilities of Vulkan.
-    This layer might have some minor dependencies on the Vulkan API, but it should be minimal and be focused in the rendering logic. 
+    Although it is allowed to have some minor dependencies on the Vulkan API, it should keep these to a minimal ammount, keeping the focus in the rendering logic. The main advantage of keeping rendering specific code isolated in a single layer,
+    modifications to the raytracing algorithm will only affect the renderer layer, without affecting the rest of the application.
 
   \item \textbf{Backend Layer}:
     The backend layer is responsible for providing clean abstractions for the Vulkan API, reducing boilerplate and complexity of the renderer layer.
     This layer was created to reduce the number of Vulkan-specific code in the renderer layer, providing a clean interface for the renderer to interact with.
-    This way, if in the future there is the need to add a new graphics API, it would only affect this layer, without affecting the rest of the application.
-    It also has the objective of extending the functionality of Vulkan, providing higher level abstractions for common tasks such as resource caching, memory pooling and command buffer state tracking to automize and simplify resource creation for the \texttt{Renderer Layer}.
+    This way, if there is the need to add a new graphics API, it would only affect this layer, without requiring changes to other layers of the application.
+    It also has the objective of extending the functionality of Vulkan, providing higher level abstractions for common tasks such as resource caching, memory pooling and command buffer state tracking, in order to automize and simplify 
+    resource creation for the \texttt{Renderer Layer}.
 \end{itemize}
 
-The Figure \ref{fig:macro_diagram} illustrates the high-level architecture of the application, showcasing the three layers and their interactions.
+Figure \ref{fig:macro_diagram} illustrates the high-level architecture of the application, showcasing the three layers and their interactions.
 
 \begin{figure}[H]
 \centering
@@ -58,25 +57,25 @@ The Figure \ref{fig:macro_diagram} illustrates the high-level architecture of th
 \label{fig:macro_diagram}
 \end{figure}
 
-Having established the macro architecture, it is essential to breakdown how these components interact during both application initialization and frame execution, the two sections of the application workflow.
+Having established the macro architecture, it is essential to understand how these components interact during both application initialization and frame execution, the two sections of the application workflow.
 
 \subsection{Initialization and Frame Execution Workflow}
 
-The lifecycle of the application can be divided into two main phases: initialization and continuous execution per frame.
+The lifecycle of the application can be divided into two main phases: one for initialization and another for continuous execution per frame.
 
 \subsubsection{Initialization Phase}
-In the initialization phase, the application is configured by receiving a scene definition file from the user.
+In the initialization phase, the application is configured by the scene definition file received from the user.
 
 This file, in JSON format, contains all the necessary information to set up the scene: geometry, materials, transformations, and lighting.
 
-The initialization process is described in the following steps:
+The process can be described in the following steps:
 \begin{enumerate}
   \item \textbf{Application, Window and Graphics Context Initialization}: The application starts by initializing all required modules before entering the rendering loop.
-    This resources includes the window creation and input management, initialization of the UI rendering system, and the Vulkan Graphics Context.
+    These resources include the window creation and input management, and the initialization of the UI rendering system and the Vulkan Graphics Context.
   \item \textbf{Reading and Parsing the Scene file}: The application reads the JSON scene file provided by the user and parses it in order to create an internal representation of the scene.
-  This file includes the definition of structures such as Mesh, Material and Object that describe the geometry, material properties and transformations of each object in the scene.
-  The JSON parsing is done by using the \texttt{encoding\_json} package from the Odin standard library.
-  \item \textbf{GPU\_Scene Creation}: After the Scene is parsed and represented in an internal format, it is forwarded to the Renderer Layer.
+  This file includes the definition of structures such as Mesh, Material and Object. These structures describe the geometry, material properties and transformations of each object in the scene.
+  The JSON parsing is performed by using the \texttt{encoding\_json} package from the Odin standard library.
+  \item \textbf{GPU\_Scene Creation}: After the Scene is parsed and represented in an internal format, it is then forwarded to the Renderer Layer.
   The renderer then creates a GPU-friendly version of the scene, creating resources such as vertex and index buffers for the meshes, acceleration structures (Bottom-Level and Top-Level BVH) fundamental for the ray-scene intersection evaluation, and storage buffers for the scene data.
   \item \textbf{Raytracing Pipeline and Resources Setup}:
   After creating the GPU version of the scene, the renderer sets up all the necessary resources for the raytracing pipeline execution, such as descriptor sets, pipeline layouts, shader binding tables and the raytracing pipeline itself.
@@ -86,21 +85,23 @@ The initialization process is described in the following steps:
 \subsubsection{Frame Execution Phase}
 
 After the initialization phase, the application enters a continuous loop where each iteration represents the rendering of a single frame.
-An iteration of this loop is described in the following steps:
+An iteration of this loop consists of the following steps:
 
 \begin{enumerate}
-  \item \textbf{Camera and Scene Update}: The \texttt{Camera Controller} processes user input (keyboard and mouse events) to update the camera's position and orientation, updating the view and projection matrices.
-  If there is any modification to the scene, using the UI, the abstracted \texttt{Scene} structure is updated immediately and updates a set of flags to indicate that so the renderer can update the GPU resources accordingly in the next frame.
+  \item \textbf{Camera and Scene Update}: The \texttt{Camera Controller} processes user input (keyboard and mouse events) to update the camera's position and orientation, which causes change in the view and projection matrices.
+  If there is any modification to the scene, using the UI, the abstracted \texttt{Scene} structure is updated immediately and enables a set of flags to reflect that, in order that GPU resources can be modified accordingly in the next frame.
   For example, if an object's position is changed, the renderer will only update the Top-Level BVH, without the need to update unnecessary resources.
 
-  \item \textbf{Preparation and Command Buffer Recording}: The renderer waits on the Backend Layer asking for the next available image on the Vulkan Swapchain, and prepares the command buffer for recording.
-  The camera uniform buffer is updated with the new view and projection matrices, and the pending changed to the scene are finally applied, updating the necessary GPU resources.
+  \item \textbf{Preparation and Command Buffer Recording}: The renderer waits on the Backend Layer, requiring the next available image on the Vulkan Swapchain, and prepares the command buffer for recording.
+  The camera uniform buffer is updated with the new view and projection matrices, and the pending changes to the scene are finally applied, causing the necessary changes to GPU resources.
 
   \item \textbf{RayTracing Pipeline execution and Frame Accumulation}: The raytracing pipeline shaders, which implement the path tracing algorithm are executed.
-  The result of this execution is a parcially converged image, which is then accumulated with the previously rendered frames, allowing for progressive improvement of the image over time.
-  Everytime the user applies any change to the scene or the camera, the accumulation is reset, and the rendering starts from scratch.
-  Finally the frame is presented on the window using the acquired Vulkan Swapchain image.
+  The result of this execution is a partially converged image, which is then accumulated with the previously rendered frames, allowing for progressive improvement of the image over time.
+  Every time the user applies any change to the scene or the camera, the accumulation is reset, and the rendering starts from scratch.
+  Finally, the frame is presented on the window using the acquired Vulkan Swapchain image.
 \end{enumerate}
+
+The entire workflow of the application during the frame execution phase is illustrated in the following figure.
 
 \begin{figure}[H]
 \centering
@@ -109,16 +110,16 @@ An iteration of this loop is described in the following steps:
 \label{diag:frame_sequence_diagram}
 \end{figure}
 
-The entire workflow of the application during the frame execution pahse is illustrated in Figure \ref{diag:frame_sequence_diagram}.
 
 
-\subsection{Data Structures and Tecnical Components}
+\subsection{Data Structures and Technical Components}
 
-This section discusses the primary data structures and internal components that support the renderer implementation. The focus is on the scene representation, it's conversion to a GPU\_Scene format, and the abstraction decisions made on the Backend Layer.
+An essential detail to the renderer implementation are the selected data structures, as well as other technical components that support it. The main focus is the scene representation, its conversion to a GPU\_Scene format
+and the abstraction decisions made on the Backend Layer.
 
 \subsubsection{Scene Representation}
 
-The central data structure that represents the scene is the \texttt{Scene} structure, and it is composed by 3 entities:
+The central data structure that represents the scene is the \texttt{Scene} structure. It is composed by the following three entities:
   \begin{itemize}
     \item \textbf{Mesh}: Contains the geometry information of a specific shape, e.g. a sphere or a cube (vertices, normals, and indices). 
     \item \textbf{Material}: Stores the physical properties of a material, including albedo, roughness, metallic and emissive properties.
@@ -139,7 +140,7 @@ This component is responsible for creating the necessary resources for the raytr
   \item \textbf{Vertex and Index Buffers}: For each mesh in the scene, vertex and index buffers are created and uploaded to the GPU memory.
   \item \textbf{Bottom Level Acceleration Structures (BLAS)}: For each mesh, a BLAS is created to optimize ray-geometry intersection tests for its geometry.
   \item \textbf{Top Level Acceleration Structure (TLAS)}: A TLAS is created to represent the entire scene, where each object is represented by its respective BLAS and transformation matrix.
-  \item \textbf{Storage Buffers}: Stores the scene data, including objects, meshes, materials and lights, so that they can be accessed during the shader execution.
+  \item \textbf{Storage Buffers}: Store the scene data, including objects, meshes, materials and lights, so that they can be accessed during the shader execution.
 \end{itemize}
 
 One distinctive feature of this renderer is that any object can be a light source without any special designation, by simply setting the emissive power property greater than zero.
@@ -147,15 +148,15 @@ This granted the renderer more flexibility, but also introduced more complexity 
 
 \subsubsection{Vulkan Abstraction Layer}
 
-The Backend was created to isolate the complexity of the Vulkan API and offer a simple and clean interface for the Renderer Layer.
-Most of the implementations at this layer are abstractions over Vulkan objects, such as Buffers, Images, Descriptor Sets, Pipelines and Command Buffers.
-However there are some aditional components that were created to exend the functionality of Vulkan and to reduce boilerplate code:
+The Backend was created to isolate the complexity of the Vulkan API and to offer a simple and clean interface for the Renderer Layer.
+Most of the implementations at this layer are abstractions of Vulkan objects, such as Buffers, Images, Descriptor Sets, Pipelines and Command Buffers.
+However, there are some aditional components that were created to extend Vulkan functionality and to reduce boilerplate code:
 
 \begin{itemize}
-  \item \textbf{Shader Reflection}: Utilizes the \texttt{SPIRV-Cross} library to extract information from SPIR-V shader binaries, automatically generating the information necessary for the creation of Descriptor Set Layouts and Pipeline Layouts, ensuring consistency
-  between the application and shader code.
+  \item \textbf{Shader Reflection}: Utilizes the \texttt{SPIRV-Cross} library to extract information from SPIR-V shader binaries. It then proceeds to automatically generate the information necessary for the creation of Descriptor Set Layouts 
+  and Pipeline Layouts, which ensures consistency between the application and shader code.
 
-  \item \textbf{Resource Cache}: Implements a caching mechanism for Vulkan resources being keyed by a hash of their creation parameters, allowing for resource reuse and reducing the number of Vulkan API calls.
+  \item \textbf{Resource Cache}: Implements a caching mechanism for Vulkan resources keyed by a hash of their creation parameters, allowing for resource reuse and reducing the number of Vulkan API calls.
   It also implements a simple tracking system to remove Descriptor Sets that are not used in a certain number of frames, freeing up memory.
 
   \item \textbf{Command Buffer State Tracking}: One of the problems with Vulkan is the need to manage resource states and synchronization manually.
@@ -164,18 +165,18 @@ However there are some aditional components that were created to exend the funct
 
   To address these issues, the Command Buffer component was extended to include state tracking.
   Instead of directly calling the Vulkan API functions to bind resources, the command buffer stores the state of the resources being used and defers the actual Vulkan calls to the end of the frame.
-  Finally when the command buffer is submitted, it creates the necessary resources according to the recorded state, reusing resources from the Resource Cache when possible.
+  Finally, when the command buffer is submitted, it creates the necessary resources according to the recorded state, reusing resources from the Resource Cache when possible.
 
   This technique, alied to the shader reflection, greatly simplifies the resource management process, allowing the renderer to focus on the rendering logic instead of the intricacies of Vulkan.
   For example, during the development of the shaders, if a new resource is added, the renderer initialization code does not need to be modified, as the command buffer will automatically create the necessary resources based on the shader code.
-  It also enables for more validation, meaning that if the user does not bind a necessary resource, it will be detected during the command buffer submission, instead of leading to undefined behavior during shader execution.
+  It also enables for more validation, meaning that if the user does not bind a necessary resource that will be detected during the command buffer submission, instead of leading to undefined behavior during shader execution.
 
   \item \textbf{Buffer Sets}: To reduce the need for synchronization between the CPU and GPU, buffer double/triple buffering is used.
   This component manages multiple buffers for the same data, on a per frame in flight basis, allowing the CPU to modify one buffer while the GPU is using another.
   This is particularly useful for dynamic data that changes every frame, such as the camera uniform buffer.
 
   \item \textbf{Buffer Pool}: To reduce the number of Vulkan buffer allocations, a memory pool is implemented.
-  This structure is very similar to an Arena Allocator, when memory is requested, instead of allocating the memory directly from Vulkan, it reused a prealocated chunk of memory, returning subsets of it when requested.
+  This structure is very similar to an Arena Allocator. When memory is requested, instead of allocating the memory directly from Vulkan, it reuses a prealocated chunk of memory, returning subsets of it when requested.
   If the pool runs out of memory, it allocates a new chunk of memory from Vulkan.
   This is particularly useful for staging buffers, which are temporary buffers used to transfer data from the CPU to the GPU, and are usually created and destroyed frequently.
   This technique can improve performance by reducing the number of Vulkan API calls and memory fragmentation.
@@ -184,14 +185,23 @@ However there are some aditional components that were created to exend the funct
 \section{Vulkan Raytracing Pipeline}
 
 To configure the Vulkan Raytracing Pipeline, the shaders to be used must be specified.
-In contrary to traditional graphics pipelines, such as rasterization, where the pipeline stages are fixed and well-defined.
-Meaning that there is only a vertex shader, fragment shader, etc. and their order of execution is fixed.
+This is not the case for traditional graphics pipelines where the stages are fixed and well-defined.
+This means that there is only a vertex shader, fragment shader, etc. and their order of execution is fixed.
 In raytracing pipelines, the stages are more flexible and can be customized to fit the needs of the application.
-The possible stages are the following: Ray Generation, Miss, Closest Hit, Any Hit, and Callable shaders.
-Except for the Ray Generation shader, which is mandatory, the other stages are optional, and can be used in any combination and order.
+The possible stages, are handled in the following shaders:
+
+\begin{enumerate}
+  \item \textbf{Ray Generation}
+  \item \textbf{Miss}
+  \item \textbf{Closest Hit}
+  \item \textbf{Any Hit}
+  \item \textbf{Callable}
+\end{enumerate} 
+
+Excluding Ray Generation, which is mandatory, the other are optional and can be used in any combination and order.
 The execution of these shaders is controlled by the Shader Binding Table (SBT), a GPU buffer containing shader group handles that determines
 which shader executes for each ray event. When a ray is traced, the pipeline uses indices and geometry data to look up the appropriate shader entry in the SBT.
-For example, one can have multiple shaders for each stage, and the order of execution can vary depending on the ray tracing process.
+For example, one can have multiple shaders for each stage and the order of execution can vary depending on the ray tracing process.
 Meaning that, for instance, on the Closest Hit shader, one can recursively trace new rays that will execute
 the appropriate shaders.
 
@@ -202,16 +212,15 @@ the appropriate shaders.
 \label{fig:vulkan_pipeline_workflow}
 \end{figure}
 
-For this renderer, it was only implemented one set of shaders, meaning that there is only one Ray Generation shader, one Miss shader and one Closest Hit shader.
-Both the Ray Generation and Closest Hit shaders are going to be discussed in more detail in section \ref{sec:shaders} due to being more complex.
-The Miss shader, on the other had, is very simple, as it is only responsible to specify on the payload that there was no intersection with any geometry,
-so the path can be terminated early.
+For this renderer, only one set of shaders was implemented, meaning that there is only one Ray Generation shader, one Miss shader and one Closest Hit shader.
+Both the Ray Generation and Closest Hit shaders are to be discussed in more detail in section \ref{sec:shaders}. The Miss shader, on the other hand, is very simple, as it is only responsible to specifying that no intersection with any 
+geometry occured, so the path can be terminated early.
 
 \section{Shaders Implementation}
 \label{sec:shaders}
 
 \subsection{Ray Generation Shader}
-The path tracing algorithm centers on the Raygen shader, which executes once per pixel and orchestrates the entire algorithm. Figure \ref{fig:raygen_diagram} illustrates the complete workflow of the process.
+The center of the path tracing algorithm is the the Ray Generation shader, which executes once per pixel and orchestrates the entire algorithm. Figure \ref{fig:raygen_diagram} illustrates the complete workflow of the process.
 
 \begin{figure}[H]
 \centering
@@ -224,95 +233,113 @@ As shown in Figure \ref{fig:raygen_diagram}, the shader follows a systematic app
 
 \begin{itemize}
   \item \textbf{Ray Generation and Tracing:} The algorithm begins by casting a ray from the camera through the current pixel, with a small random jitter applied to reduce the aliasing artifacts. Each ray is then traced through the scene to detect intersections with geometry.
-  \item \textbf{Light Accumulation and Path Extension:} Upon hitting a surface, the Closest Hit shader calculates and accumulates the light contribution on that intersection. Then the path is extended with a new ray using BRDF sampling to determine the scattered direction with the intersection point as its origin.
-  \item \textbf{Termination Conditions:} The algorithm terminates in three conditions. One condition is when the ray does not hit any scene geometry. Secondly, the Russian Roulette probabilistic technique is used to avoid unnecessary computations for long paths. Thirdly, when the maximum number of bounces was reached.
+  \item \textbf{Light Accumulation and Path Extension:} Upon hitting a surface, the Closest Hit shader calculates and accumulates the light contribution on that intersection. Then, the path is extended with a new ray using BRDF sampling to determine the scattered direction with the intersection point as its origin.
+  \item \textbf{Termination Conditions:} The algorithm terminates in three conditions: if the ray does not hit any scene geometry, if the Russian Roulette probabilistic technique is triggered or when the maximum number of bounces was reached.
   \item \textbf{Frame Accumulation:} The final pixel color is accumulated on the output image, divided by the number of frames already rendered. This number is reset when the user applies any change at the scene, e.g., the object’s material.
 \end{itemize}
 
 \subsection{Closest Hit Shader}
 
-As previously mentioned, the light contribution at each intersection and scatter direction are computed in a shader called the Closest Hit.
+As previously mentioned, the light contribution at each intersection and the scatter direction are computed in a shader called the Closest Hit.
 
-After the ray is traced, a calculation is performed to find the data on the closest intersection point. Taking this into consideration, the Closest Hit shader is executed.
+After the ray is traced, a calculation is performed with the goal to find the data on the closest intersection point. Taking this into consideration, the Closest Hit shader is executed.
 
 Firstly, the shader retrieves the intersection data using the storage buffers on the GPU Scene.
-With this data it is possible to get the world position, normal and material of the intersected object's primitive.
+With this data, it is possible to get the world position, normal and material of the intersected object's primitive.
 
 Once this information is obtained, the shader procedes to calculate the light contribution at the intersection point using the material properties.
 \subsubsection{BRDF Sampling}
 
-The local illumination calculation is done through BRDF sampling. For this renderer, it was used two BRDF models:
+The local illumination calculation is done through BRDF sampling. For this renderer, two BRDF models were used:
 \begin{itemize}
   \item \textbf{Lambertian Reflection}: for diffuse surfaces
   \item \textbf{GGX Microfacet Model}: for rough and specular surfaces
 \end{itemize}
 
 The choice between these two models is made using a Fresnel probabilistic approach.
-Then a direction is sampled using the chosen model, aloing with the BDRF function value. Finally, the PDF is calculated for both BRDFs for that same direction.
+Then, a direction is sampled using the chosen model, aloing with the BDRF function value. Finally, the PDF is calculated for both BRDFs for that same direction.
 
-\subsubsection{Initial limitation: No Direct Illumination}
+\subsubsection{Initial limitation: No Direct Illumination Sampling}
 
-The initial implementation of the path tracing algorithm did not include direct illumination, meaning that the light contribution from light sources directly visible from the intersection point was not considered.
-While this configuration perserves physical correctness, it exhibits slow convergence due to the low probability of directly sampling emissive surfaces (Figure \ref{result:non_direct_lighting} and \ref{result:non_direct_lighting_small_light})
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=1.0\textwidth]{images/results/Non Direct Lighting.png}
-\caption{Image generated without direct illumination, with 1504 accumulated frames}
-\label{result:non_direct_lighting}
-\end{figure}
+The initial implementation of the path tracing algorithm did not include explicit direct illumination sampling, meaning that the only possible way to gather light was when a ray hit an emissive suface directly.
+While this configuration perserves physical correctness, it exhibits slow convergence due to the low probability of directly sampling emissive surfaces, especially when they are very small (Figure \ref{result:non_direct_lighting} and \ref{result:non_direct_lighting_small_light})
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=1.0\textwidth]{images/results/Non Direct Lighting Small Light.png}
-\caption{Image generated without direct illumination, with 4300 accumulated frames}
-\label{result:non_direct_lighting_small_light}
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/results/Non Direct Lighting.png}
+    \caption{Imagem gerada sem iluminação direta, com 1504 frames acumulados.}
+    \label{result:non_direct_lighting}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/results/Non Direct Lighting Small Light.png}
+    \caption{Imagem gerada sem iluminação direta (luz pequena), com 4300 frames acumulados.}
+    \label{result:non_direct_lighting_small_light}
+\end{subfigure}
+\caption{Comparação entre resultados sem iluminação direta para diferentes configurações de luz.}
+\label{fig:non_direct_comparison}
 \end{figure}
+
 
 \subsubsection{Direct Illumination and Multiple Importance Sampling}
 
-To mitigate the high varicance inherit to pure BRDF sampling, the algorigthm was extended to include direct illumination(Next Event Estimation).
-This technique randomly selects a light source, weighted by its emissive power and distance to the intersection point.
-Then a shadow ray is cast to determine if the light is visible from the intersection point. If occluded, the light does not contribute to the illumination of that point.
+To mitigate the high variance common in pure BRDF sampling, the algorithm was extended to include direct illumination sampling (Next Event Estimation).
+This technique randomly selects a light source, weighted by its emissive power and distance to the intersection point, as well as a triangle within that light source.
+Then, a shadow ray is cast to determine if the light is visible from the intersection point. If occluded, the light does not contribute to the illumination of that point.
 
 Various sampling strategies were implemented to select the light source:
 \begin{itemize}
   \item Power + Distance Sampling, as described before.
-  \item Visibility Aware Sampling, which is similar to the previous one but it considers the visibility when selecting the light source, not after the selection.
+  \item Visibility Aware Sampling, which is similar to the aforementioned strategy but it also considers visibility as a weighted variable in the selection of the light source. This means that lights that are not visible are discarded from the
+  selection.
   \item Multiple Lights Sampling, which samples multiple lights and calculates the light contribution for all those lights.
 \end{itemize}
 
-These strategies improved the convergence of the algorithm, specially on scenes with multiple small light sources, as shown in Figures \ref{result:direct_lighting_without_mis} and \ref{result:small_light_direct_lighting_without_mis}.
+These strategies improved the convergence of the algorithm, specially on scenes with small light sources, as shown in Figures \ref{result:direct_lighting_without_mis} and \ref{result:small_light_direct_lighting_without_mis}.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=1.0\textwidth]{images/results/Direct Lighting Without MIS.png}
-\caption{TODO}
-\label{result:direct_lighting_without_mis}
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/results/Direct Lighting Without MIS.png}
+    \caption{Imagem gerada com iluminação direta, 1825 frames acumulados.}
+    \label{result:direct_lighting_without_mis}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/results/Small Light without MIS.png}
+    \caption{Imagem gerada com iluminação direta e uma fonte de luz pequena, 2355 frames acumulados.}
+    \label{result:small_light_direct_lighting_without_mis}
+\end{subfigure}
+\caption{Comparação entre imagens com iluminação direta, com e sem fonte de luz pequena (sem MIS).}
+\label{fig:direct_lighting_comparison}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=1.0\textwidth]{images/results/Small Light without MIS.png}
-\caption{TODO}
-\label{result:small_light_direct_lighting_without_mis}
-\end{figure}
 
 To improve the results even further, Multiple Importance Sampling (MIS) was implemented.
-This technique combines both BRDF sampling and light sampling to reduce variance and improve convergence.
 The combination is done using the balance heuristic, which weights the contributions from both sampling techniques based on their PDFs.
 
 \subsection{Shadow Rays}
 \label{sec:shadow_ray}
 
 In order to determine if a light source is visible from the intersection point, a Shadow Ray is cast towards the light source.
-This technique could be implemented by two different ways: either by using the \texttt{traceRayEXT} function and an aditional Any Hit Shader, which is the standard way of tracing rays in Vulkan, 
-or by using the \texttt{rayQueryEXT} extension.
-For this implementation, the second approach was chosen due to its simplicity and performance, as it does not require the creation of an additional shader,
-allowing for the ray query to be performed in the same shader as the Closest Hit, reducing the number of shader invocations. TODO: adicionar referencias que evidenciam que isto pode ser custoso.
+This technique could be implemented in two ways: 
 
-There are two types of queries being performed. The first one is when the light sampling is being done, where a shadow ray is cast from the intersection point to the light source. If the ray intersects any geometry before reaching the light source, it means that the light is occluded and does not contribute to the illumination at that point.
-There is a special challenge in this query. Since any object can be a light source, it is possible to the light be a sphere, and the sampled triangle be on the oposite side of the sphere, meaning that the shadow ray would intersect the sphere itself before reaching the light source.
-For this reason, when there is an intersection, it is necessary to check if the intersected object is the same as the light source. If it is, then the light is visible, otherwise, it is occluded.
+\begin{enumerate}
+  \item By using the \texttt{traceRayEXT} function and an aditional Any Hit Shader 
+  \item By using the \texttt{rayQueryEXT} extension
+\end{enumerate}
 
-Another type of query is performed when the BRDF sampling is being done during MIS, where a shadow ray is cast from the intersection point to the sampled direction, checking if the ray intersects the sampled light.
+For this implementation, the second approach was selected due to its simplicity, as it does not require the creation of an additional shader for the hit/miss logic.
+Meaning that the ray query can be performed directly in the Closest Hit shader, without the need to create an Any Hit shader and modify the Shader Binding Table.
+
+There are two types of queries being performed. The first one happens when the light sampling is being calculated. If the ray intersects any geometry before reaching the light source, it means that the light is occluded and does not contribute 
+to the illumination at that point. Added complexity occured derived from the fact that any object can be a light source. For instance, when a light is a sphere there is a possibility that an intersection occurs in the 
+opposite side of the selected triangle, meaning that the shadow ray would intersect the sphere itself before reaching the light source.
+For this reason, when there is an intersection, it becomes necessary to check if the intersected object is the same as the light source. If that is the case, then the light is visible; otherwise, the object is not lit.
+
+The other one is performed when the BRDF sampling is being computed during MIS, where a shadow ray is cast from the intersection point to the sampled direction, checking if the ray intersects the sampled light.

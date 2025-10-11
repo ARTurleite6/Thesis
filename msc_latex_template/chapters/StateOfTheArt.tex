@@ -36,7 +36,7 @@ where:
 
 The integral in Equation~\ref{eq:rendering_equation} is computationally challenging due to its recursive nature: calculating \( L_o(x, \omega_o) \) requires evaluating \( L_i(x, \omega_i) \), which itself depends on the rendering equation at other points \( x' \). This infinite recursion makes analytical solutions intractable for complex scenes.
 
-Early approximations such as \citet{whitted-1980} simplified the integral by tracing rays only toward light sources and perfectly reflective/refractive surfaces (Figure~\ref{fig:whitted_raytracing}). However, this approach neglects indirect illumination, resulting in unrealistic dark shadows.
+Early approximations such as \citet{whitted-1980} simplified the integral by tracing rays only toward light sources and perfectly reflective/refractive surfaces (Figure~\ref{fig:whitted_raytracing}). Nonetheless, this approach neglects indirect illumination, resulting in unrealistic dark shadows.
 
 \begin{figure}[H]
 \centering
@@ -50,14 +50,14 @@ Modern solutions leverage Monte Carlo integration to stochastically sample light
 \subsection{Monte Carlo Integration}
 \label{subsec:monte_carlo}
 
-The rendering equation provides a comprehensive model of light transport; however, its recursive nature renders analytical solutions intractable for complex scenes. Monte Carlo integration addresses this by transforming the continuous integral into a statistical sampling problem. Instead of evaluating all possible light paths, we stochastically sample a subset of paths, including directions, bounce counts, and light contributions, then average their results to estimate the final radiance \citep{Veach1997}.
+The rendering equation provides a comprehensive model of light transport; However, its recursive nature renders analytical solutions intractable for complex scenes. The Monte Carlo integration addresses this by transforming the continuous integral into a statistical sampling problem. Instead of evaluating all possible light paths, we stochastically sample a subset of paths, including directions, bounce counts, and light contributions. Then, we average their results to estimate the final radiance \citep{Veach1997}.
 
 The core idea of Monte Carlo integration is to approximate an integral using the expected value of random samples:
 \begin{equation}
 \label{eq:mc_estimator}
 \int_\Omega f(x) \, dx \approx \frac{1}{N} \sum_{i=1}^N \frac{f(X_i)}{p(X_i)},
 \end{equation}
-Where \( X_i \) are random samples drawn from a probability density function (PDF) \( p(X_i) \), and \( \Omega \) is the domain of integration (e.g., the space of all light paths), the estimator is \textbf{unbiased}: as \( N \to \infty \), it converges to the true integral due to the \textbf{Strong Law of Large Numbers} (see Figure \ref{fig:monte_carlo_convergence}).
+where \( X_i \) are random samples drawn from a probability density function (PDF) \( p(X_i) \), and \( \Omega \) is the domain of integration (e.g., the space of all light paths). The estimator is \textbf{unbiased}: as \( N \to \infty \), it converges to the true integral due to the \textbf{Strong Law of Large Numbers} (see Figure \ref{fig:monte_carlo_convergence}).
 
 
 \begin{figure}[h]
@@ -78,7 +78,7 @@ Where \( X_i \) are random samples drawn from a probability density function (PD
 \end{figure}
 
 
-However, in real-time applications, \( N \) is severely constrained (often limited to just 1–4 samples per pixel), resulting in high variance (noise). This requires two complementary strategies:
+However, in real-time applications, \( N \) is severely constrained (often limited to just 1-4 samples per pixel), resulting in high variance (noise). This requires two complementary strategies:
 \begin{itemize}
 \item \textbf{Variance Reduction}: Techniques like importance sampling and Russian Roulette align sampling strategies with the integrand to minimize noise.
 \item \textbf{Denoising}: Post-processing filters (e.g., spatio-temporal or AI-based) infer missing information from noisy inputs.
@@ -89,15 +89,15 @@ However, in real-time applications, \( N \) is severely constrained (often limit
 \section{Path Tracing Algorithm Implementation}
 \label{sec:path_tracing}
 
-Path tracing is an algorithm based on Monte Carlo integration that approximates the rendering equation by sampling random paths to simulate the transport of light. This section outlines the key steps for implementing path tracing to achieve physically accurate rendering.
+Path tracing is an algorithm based on the Monte Carlo integration, that approximates the rendering equation by sampling random paths to simulate the transport of light. Several key steps are required to implement path tracing, in order to achieve physically accurate rendering.
 
 \subsection{Primary Rays Generation}
-Path tracing begins by tracing rays from the camera through each pixel. These initial rays are often referred to as primary rays and represent one sample used to evaluate the amount of light reaching the camera, serving as a foundation for Monte Carlo simulations.
+Path tracing begins by tracing rays from the camera through each pixel. These initial rays are often referred to as primary rays and represent one sample used to evaluate the amount of light reaching the camera. This sample serve as a foundation for Monte Carlo simulations.
 
 However, the way the primary rays are generated can affect the visual quality of the generated images, as shown in Figure \ref{fig:aliasing_comparison}.
 Casting rays only through the exact center of the pixels can lead to a phenomenon called aliasing, characterized by complex transitions and stair-stepped edges along diagonals, resulting in apparent pixelation.
 
-To address this limitation, path tracers use a technique called jittering \citep{Marrs2021}. Instead of generating rays through the exact pixel's center, a slight random offset is applied to the ray's direction. This technique is beneficial when the number of primary rays generated for each pixel is low. By averaging the contributions of these jittered rays, the path tracer reduced high-frequency noise and produced smoother edges.
+To address this limitation, path tracers use a technique called jittering \citep{Marrs2021}. Instead of generating rays through the exact pixel's center, a slight random offset is applied to the ray's direction. This technique is beneficial when the number of primary rays generated for each pixel is low. By averaging the contributions of these jittered rays, the path tracer reduces high-frequency noise and produces smoother edges.
 
 
 \begin{figure}[h]
@@ -107,31 +107,12 @@ To address this limitation, path tracers use a technique called jittering \citep
 \label{fig:aliasing_comparison}
 \end{figure}
 
-\begin{comment}
-As discussed in the Monte Carlo section, the greater the number of samples per pixel($N$) in equation \ref{eq:monte_carlo}, the more approximate the result will be to the rendering equation.
-However, in applications where performance is critical, such as in real-time, this number cannot be large; it is usually 1 to 4 samples per frame. It is essential to use temporal accumulation (see Figure \ref{fig:temporal_accumulation}). This approach, exemplified by techniques like \textbf{ReSTIR (Spatio-temporal importance resampling based on reservoir)} \citep{Bitterli2020}, effectively increases the effective sample count over time, reducing variance and stabilizing the image by reutilizing computations from previous frames and also for neighbor pixels. Mathematically, the temporally accumulated radiance \( \hat{L}_t \) at frame \( t \) is expressed as:
-
-\begin{equation}
-\label{eq:temporal_accum}
-\hat{L}_t = \alpha \cdot \hat{L}_{\text{current}} + (1 - \alpha) \cdot \hat{L}_{t-1},
-\end{equation}
-where \( \alpha \) is a blend factor that balances responsiveness and stability.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\textwidth]{images/figures/temp_accum.png}
-\caption{Progressive improvement of image quality through temporal accumulation in real-time path tracing. From left to right: 0, 1, 2, and 4 iterations of temporal accumulation with M=32 samples. Note how the noise gradually reduces while preserving scene details, with render times increasing from 8ms to 21ms. From Bitterli ~\citep{Bitterli2020}}, Page 5
-\label{fig:temporal_accumulation}
-\end{figure}
-
-\end{comment}
-
 Each jittered ray represents a sample in the \textbf{Monte Carlo estimator}, and the final radiance of the pixel is calculated as the average of all samples.
 
 \subsection{Path Construction}
 \label{subsec:path-construction}
 After generating the primary rays, the next important step is to construct the path. Path construction is the core process by which light transport is simulated in a path tracer.
-Starting from the primary rays generated by the camera, the algorithm iteratively prolongs the paths by reflecting rays off surfaces present within the scene, randomly sampling directions, and accumulating radiance contributions. The figure \ref{fig:path_construction} shows an example of a constructed path, where it illustrates the path a light ray follows, scattering from multiple surfaces.
+Starting from the primary rays generated by the camera, the algorithm iteratively prolongs the paths by reflecting rays off surfaces present within the scene, randomly sampling directions and accumulating radiance contributions. The figure \ref{fig:path_construction} shows an example of a constructed path, where it illustrates the path a light ray follows, scattering from multiple surfaces.
 The approximation to the recursive integral present in the rendering equation is approximated in this step using Monte Carlo integration.
 
 \begin{figure}[H]
@@ -148,7 +129,7 @@ BSDF specifies how a surface scatters incoming light.
 In the real world, light bounces off surfaces in many directions, but some of these directions contribute more than others.
 For example, with a glossy surface like polished wood, most of the light bounces in the direction of perfect reflection.
 This insight led to a powerful technique, called importance sampling \citep{Veach1997}.
-Instead of randomly choosing directions, the path tracer could pick directions that are more likely to contribute more to the path.
+Instead of sampling directions uniformly, the path tracer could attribute higher probability to directions that are more likely to contribute more to the path.
 
 The implementation of this technique requires designing a probability density function (PDF) that accurately reflects how the surface naturally scatters light. For example:
 \begin{itemize}
@@ -166,7 +147,16 @@ The implementation of this technique requires designing a probability density fu
 \item \textbf{Glossy/rough surfaces} sample directions from microfacet distributions like GGX, where the PDF matches the distribution of microfacet normals \citep{Walter2007}
 \end{itemize}
 
-The radiance contribution of each path segment is weighted using three factors (see Equation \ref{eq:importance_sampling}): how the surface scatters light (BSDF), how much light it receives based on the angle (represented by $\cos \theta_i$), and using the inverse of the PDF. This combination ensures that the calculations remain physically accurate while reducing the noise in the results.
+The radiance contribution of each path segment is weighted using three factors (see Equation \ref{eq:importance_sampling}): 
+
+\begin{itemize}
+  \item How the surface scatters light(BSDF)
+  \item How much light it receives based on the angle (represented by $\cos \theta_i$)
+  \item The inverse of the PDF.
+\end{itemize}
+
+
+This combination ensures that the calculations remain physically accurate while reducing the noise in the results.
 
 \begin{equation}
 \label{eq:importance_sampling}
@@ -187,11 +177,11 @@ This technique ensures that computational resources are focused on paths with si
 \subsection{Light Sampling and Multiple Importance Sampling}
 \label{subsec:light_sampling}
 
-The previous discussion focused on gathering radiance through emission and BSDF sampling; however, this approach reveals some practical challenges.
+The previous discussion focused on gathering radiance through emission and BSDF sampling; yet, this approach reveals some practical challenges.
 The most notable challenge arises in scenes with small light sources, where the rendered images exhibit high variance (noise).
 This happens because, as the light source is smaller, the probability of a path intersecting it is very small, leading to dark, noisy results.
 
-To address this problem, path tracers often implement light sampling (Next-Event Estimation) by explicitly sampling one light source from the scene and evaluating the direct illumination between it and the surface.
+To address this problem, path tracers often implement light sampling (Next-Event Estimation) by explicitly sampling one light source from the scene and evaluating the direct illumination between itself and the surface.
 This process involves the following steps:
 \begin{enumerate}
 \item \textbf{Light Selection}: A light source $\mathbf{L}$ is randomly selected from the light population of the scene, weighted by its emitted power (e.g., proportional to the intensity or area).
@@ -222,9 +212,9 @@ Each strip shows a surface with increasing roughness from top to bottom. From Ph
 \label{fig:sampling_comparison_pbr}
 \end{figure}
 
-Upon examining the figure above \ref{fig:sampling_comparison_pbr}, it becomes evident that both BSDF and light sampling techniques possess distinct advantages and disadvantages.
+Upon examining figure \ref{fig:sampling_comparison_pbr}, it becomes evident that both BSDF and light sampling techniques present distinct advantages and disadvantages.
 Light sampling excels at evaluating direct illumination interactions, whereas BSDF sampling is more effective for indirect illumination phenomena.
-However, leveraging Multiple Importance Sampling (MIS) \citep{Veach1997} allows the benefits of both techniques to be exploited (see Figure \ref{fig:mis_sampling_pbr}).
+However, leveraging Multiple Importance Sampling (MIS) \citep{Veach1997} allows the exploitation of the benefits from both techniques (see Figure \ref{fig:mis_sampling_pbr}).
 
 To integrate both strategies, MIS assigns weights to each sample based on its probability.:
 
@@ -236,7 +226,7 @@ w_{\text{BSDF}} = \frac{p_{\text{BSDF}}(\omega_i)}{p_{\text{light}}(\mathbf{y}) 
 
 The final estimator becomes:
 \begin{equation}
-\hat{L} = w_{\text{light}} \cdot L_{\text{direct}} + w_{\text{BSDF}} \cdot L_{\text{indirect}}.
+\hat{L_i} = w_{\text{light}} \cdot L_{\text{direct}} + w_{\text{BSDF}} \cdot L_{\text{indirect}}.
 \end{equation}
 This ensures robust results for diverse lighting scenarios, such as caustics or glossy reflections (see Figure \ref{fig:mis_sampling_pbr}).
 
@@ -249,29 +239,26 @@ This ensures robust results for diverse lighting scenarios, such as caustics or 
 
 \section{GPU}
 
-\subsection{CPU vs GPU Differences}
-
-\subsection{Parallel architecture (SIMT, warps)}
-
-\subsection{RTX cores}
-
 \section{Vulkan}
 
 \textit{Vulkan} is an open-source, cross-platform graphics API developed and maintained by the Khronos Group, launched in 2016 to overcome \textit{OpenGL} limitations \citep{khronos_vulkan_spec_2025, vulkan_introduction_2023}.
-While \textit{OpenGL} abstracted a large part of state management, memory, and GPU synchronization, simplifying the development by taking away control from the developer, \textit{Vulkan} was designed to provide low-level direct access, allowing one to extract as much performance as possible and adapt to different platforms and hardware architectures \citep{khronos_vulkan_basics, sellers_vulkan_guide}.
 
-One of the main differences between \textit{Vulkan} and other classic Graphics APIs is its model of philosophy, which is an \textbf{Explicit API}. In this model, the developer is responsible for resource management, including memory allocation, synchronization, and command buffer submission. On the one hand, it can increase development complexity; however, it brings advantages: API overhead reduction, performance predictability, better scalability for multithreaded systems (e.g., multiple threads recording commands in parallel), and greater portability for different manufacturers (NVIDIA, Intel, and AMD) \citep{akenineRTR4}.
+A distinct difference between Vulkan and OpenGL lies in the development philosophy. A developer using OpenGL will notice that the process is straightforward, which is a consequence of the fact that OpenGL abstracts a large part of 
+state management, memory and GPU synchronization. However, this simplification comes at the cost of control. This is not the case for Vulkan, which provides low-level direct access, in order for the developer to extract as much performance
+as possible, as well as adapt to different platforms and hardware architectures \citep{khronos_vulkan_basics, sellers_vulkan_guide}. Specifically, this means that although there is undeniable complexity added to the development process, 
+several benefits can be achieved, such as API overhead reductions, performance predictability, better scalability for multithreaded systems and greater portability for different manufacturers 
+(e.g., multiple threads recording commands in parallel) \citep{akenineRTR4}.
 
 \subsection{Vulkan Internals}
-Vulkan's architecture is based on fundamental concepts that reinforce its low-level  character:
+Vulkan's architecture is based on fundamental concepts that reinforce its low-level character:
 
 \begin{itemize}
-\item \textbf{Command Buffers}: Instead of executing commands directly, just like in OpenGL, Vulkan requires the developer to record a list of commands into command buffers, submitting them in the future in an asynchronous way.
+\item \textbf{Command Buffers}: Instead of executing commands directly (just like in OpenGL), Vulkan requires the developer to record a list of commands into command buffers, submitting them in the future in an asynchronous way.
 This model enables better parallelization, allowing developers to record multiple command buffers simultaneously, thereby reducing the overhead associated with frequent API calls.
 
 \item \textbf{Synchronization Primitives}: In Vulkan, commands are guaranteed to be executed in the order they were recorded.
 For example, if two commands A and B are recorded sequentially, Vulkan guarantees that it begins the execution of A and then B.
-However, the completion of these two commands is not necessarily in strict order \citep{khronos2025sync, sctheblog2025sync, kdab2025sync}.
+Nevertheless, the completion of these two commands is not necessarily in strict order \citep{khronos2025sync, sctheblog2025sync, kdab2025sync}.
 
 A typical case is when a command A writes into a buffer (e.g., compute shader) and command B reads from that buffer (e.g., fragment shader).
 Without explicit synchronization, there is no guarantee that the data written from the execution of A will be visible when B performs the read.
@@ -280,15 +267,18 @@ To ensure correct ordering and data visibility, developers must use synchronizat
 
 \subsection{Ray Tracing Support}
 
-In response to the growing interest in GPU-based Ray Tracing implementations, as well as hardware advancements such as RT(RTX) cores from NVIDIA, Vulkan introduced native support for Ray Tracing through a set of extensions \citep{vulkan_raytracing_extension}. This support includes:
-
+With the increasing relevance of hardware-accelerated ray tracing, Vulkan introduced a set of extensions that provide native support for ray tracing pipelines and acceleration structures \citep{Khronos2025RayTracingGuide}.
+The most relevant for this work are:
 \begin{itemize}
-\item Ray Tracing Pipeline, with dedicated shaders (Ray Generation, Closest Hit, Miss, and others) -- part of \textbf{VK\_KHR\_ray\_tracing\_pipeline} extension
+  \item \textbf{VK\_KHR\_acceleration\_structure}: Defines structures required for efficient ray-scene intersection evaluation.
+    These include Bottom-Level Acceleration Structures (BLAS), representing the geometry of individual meshes, and the Top-Level Acceleration Structures, representing the scene hierarchy through instances and transformations.
+  
+  \item \textbf{VK\_KHR\_ray\_tracing\_pipeline}: Extends Vulkan traditional graphics and compute pipelines by introducing specialized shaders for ray tracing: \textbf{Ray Generation}, \textbf{Closest Hit}, \textbf{Any Hit}, \textbf{Miss}, \textbf{Callable}.
 
-\item Building and Updating of Acceleration Structures via \textbf{VK\_KHR\_acceleration\_structure}
+  \item \textbf{VK\_KHR\_ray\_query}: Provides the ability to trace rays directly from any shader types, including graphics, compute and raytracing pipelines.
+  
 \end{itemize}
-
-These advances facilitated the adoption of GPU-based Ray Tracing implementations, simplifying their development, which until now required improvised solutions using Compute Shaders, implementing manual acceleration structures and ray-intersection logic that can be both complex and error-prone.
+These advances facilitated the adoption of GPU-based Ray Tracing implementations, and simplifying their development. Until now, this required improvised solutions using Compute Shaders, and implementing manual acceleration structures and ray-intersection logic, that can be both complex and error-prone.
 
 Currently, other modern graphics APIs, such as \textbf{Metal} from Apple and \textbf{DirectX 12} from Microsoft, offer the same low-level control and Ray Tracing support.
 Their main distinction lies in platform availability:
@@ -306,26 +296,26 @@ Game engines, such as Unreal Engine and Unity, already provide native Vulkan Bac
 
 Several commercial titles now ship with a Vulkan-based renderer. Examples of this are Wolfenstein II: The New Colossus, Doom Eternal, and Red Dead Redemption 2, which often match or exceed DirectX 12 performance in benchmarks \citep{moass2025vulkanvsdx12}.
 Beyond engines and game engines, middleware and SDKs have emerged to accelerate Vulkan ray tracing: NVIDIA's vk\_raytracing\_tutorial\_KHR and AMD's RadeonRays SDK provide sample frameworks that simplify the integration of hardware-accelerated ray tracing into custom renderers.
-Vulkan has also become a crucial platform for real-time path tracing. An important example is Quake II RTX, developed by NVIDIA, which runs a full path-traced renderer using Vulkan ray tracing extensions (cite docs from NVIDIA)
-
-This demonstrates that Vulkan is not only a competitive graphics API for real-time rendering, but also a proven foundation for path tracing research and production.
+Vulkan can also be specifically used in the implementation of real-time path tracing. A know evidence of the aforementioned statement is Quake II RTX, developed by NVIDIA, which takes advantage of Vulkan ray tracing extensions 
+in order to build its own path tracing renderer(cite docs from NVIDIA). This makes it an enticing case study for the viability of Vulkan in real-time path tracing applications.
 
 \section{Odin Programming Language}
 
 Odin is a low-level programming language developed in 2016 by Ginger Bill to offer a modern and pragmatic alternative to C/C++ in systems programming \citep{odin_lang}.
-It's a general-purpose programming language that allows the development of any application; however, it provides functionalities that facilitate the development of graphical applications, similar to game engines, Games, and the matter of this dissertation, Path Tracing Renderers.
-The developer gets a "joy of programming" from a developer while still maintaining a high level of control and performance, highly required for high-performance graphical applications.
+It is a general-purpose programming language that allows the development of any application; however, it provides functionalities that facilitate the development of graphical applications, similar to game engines, 
+games and path tracing renderers.
+The developer gets a "joy of programming" while still maintaining a high level of control and performance, something required for high-performance graphical applications.
 
 \subsection{Main Features}
 
-These are the main central functionalities of the language:
+This language is composed by the following main central functionalities:
 
 \begin{itemize}
 \item \textbf{Custom Allocator and Bounds Checking}: Just like in C/C++, Odin does not include a \textit{garbage collector}, leaving memory management as the developer's responsibility.
 This manual approach introduces significant complexity, both in terms of performance control and memory safety.
 
 To mitigate these difficulties, the language provides specialized allocation mechanisms, most notably \textit{custom allocators} \citep{odin_allocators}.
-Among these, \textit{arena allocators} are a particularly effective strategy, as they significantly reduce the number of individual allocation and deallocation operations - typically expensive at runtime - while making object lifetimes more explicit and predictable \citep{fleury2022arena}.
+Among these, \textit{arena allocators} are a particularly effective strategy, as they significantly reduce the number of individual allocation and deallocation operations - typically expensive at runtime - while making object lifetimes more explicit and predictable \citep{fleury2022arena, Bill2019MemoryAllocation}.
 One typical example of this approach is temporary allocations required only during a frame of the renderer. This data can be freed altogether, improving performance, reducing memory fragmentation, and improving temporal predictability.
 Additionally, Odin provides a \textbf{tracking allocator} that helps detect memory leaks and identify anomalies such as double-free.
 
@@ -338,7 +328,7 @@ More specifically, \textbf{Odin FFI supports any language that implements C ABI}
 
 C ABI represents one stable binary interface that defines a list of calling conventions, type layouts, and symbol handling at the compiled code level. This interface is widely adopted by multiple programming languages as an interoperability standard, including languages such as D, Fortran, Pascal, and Rust when compiled with C ABI support.
 
-This capacity is critical in graphics programming, where the majority of graphics APIs are implemented in C. Examples include Vulkan, OpenGL, and GLFW (window management library).
+This capability is critical in graphics programming, where the majority of graphics APIs are implemented in C. Examples include Vulkan, OpenGL, and GLFW (window management library).
 The example at \ref{lst:odin_ffi} illustrates how Odin enables importing library procedures directly from GLFW, without the necessity of additional wrappers.
 
 \label{lst:odin_ffi}
@@ -363,13 +353,13 @@ monitor: rawptr, share: rawptr) -> WindowHandle
 \end{lstlisting}
 
 \item \textbf{Data-Oriented Design (DOD)}: Odin facilitates the adoption of a Data-Oriented Design paradigm, which privileges data locality to maximize performance, in contrast with object-oriented approaches.
-A central technique for this paradigm is the use of Structure of Arrays (SoA), where, instead of storing 3D vectors as a sequence of tuples [(x, y, z), ...], they are stored in 3 separate arrays [$x_0$, $x_1$, ...], [$y_0$, $y_1$, ...], [$z_0$, $z_1$, ...].(inserir figure queue mostre isto melhor)
+A central technique for this paradigm is the use of Structure of Arrays (SoA) where, instead of storing 3D vectors as a sequence of tuples [(x, y, z), ...], these are stored in 3 separate arrays [$x_0$, $x_1$, ...], [$y_0$, $y_1$, ...], [$z_0$, $z_1$, ...].(inserir figure queue mostre isto melhor)
 This organization enhances spatial locality and facilitates improved support for automatic vectorization by the compiler \citep{acton2014dod, faria2013impact}.
 
 While in languages such as C/C++, the implementation often requires extensive manual refactoring, Odin provides native support for automatic conversion between Array of Structures (AoS) and SoA \citep{odin_soa}, keeping the rest of the code intact, as can be observed at \ref{lst:soa_example}.
 
 \label{lst:soa_example}
-\begin{lstlisting}[language=Odin, caption={SoA conversion example in Odin}, label={lst:soa_example}]
+\begin{lstlisting}[language=Odin, caption={SoA conversion example in Odin}]
 Vector4 :: struct {x, y, z: f32}
 
 // definition of compile-time constant N
@@ -409,7 +399,7 @@ This way, operations such as sums, multiplications, or transformations can be ex
 
 Additionally, the language supports vector swizzling, inspired by shading languages such as GLSL and HLSL, allowing access to and reorganizing vector components from different conventions (\texttt{xyz} for spatial coordinates and \texttt{rgba} for colors).
 This resource reduces verbosity and increases the expressiveness of vector manipulation.
-All these features can be seen at \ref{lst:array_programming_example}
+All these features are visible at \ref{lst:array_programming_example}
 
 \label{lst:array_programming_example}
 \begin{lstlisting}[language=Odin, caption=Array programming example]
@@ -429,52 +419,54 @@ assert(c == [3]f32{10, 10, 20})
 
 \end{lstlisting}
 
-\item \textbf{Batteries Included}: Odin follows a "Batteries included" design, providing an extensive and ready-to-use core library, without the need for external dependencies.
+\item \textbf{Batteries Included}: Odin follows a "batteries included" design, providing an extensive and ready-to-use core library, without the need for external dependencies.
 Among the included libraries, bindings are provided for window management libraries (\texttt{GLFW}), low-level graphics APIs (Vulkan, DirectX, Metal), as well as vector and matrix types for linear algebra operations and geometric transformations.
 It can also be noted that other generic libraries are available for general-purpose usage, such as XML and JSON parsing, networking, etc.
 \end{itemize}
 
 \subsection{Comparison with Alternatives}
 
-Although Odin is presented as an independent language, its motivation and design are closely related to comparisons with other languages commonly used for systems programming.
+Although Odin is presented as an independent language, its motivation and design are closely comparable to other languages commonly used for systems programming.
 
-Among these, C++ stands out due to its historical and industrial predominance, while more recent approaches, such as Rust, also seek to provide a modern alternative to C/C++.
+Among these, C++ is the clear stand out due to its historical and industrial predominance. Nevertheless, there have emerged more recent approaches, such as Rust, which is for many a modern alternative to C/C++.
 
 \subsubsection{Odin Vs C++}
 
 For decades, C++ has been the dominant language for game engines and high-performance applications.
 It offers a vast ecosystem, high flexibility, and direct compatibility with C libraries without requiring explicit bindings.
-However, due to decades of updates and evolutions in the language while maintaining backward compatibility, this has led to the coexistence of multiple paradigms and complex features, such as operator overloading, templates, and advanced meta-programming.
+Decades of updates and evolutions in the language, performed while attempting to maintain backwards compatibility, have led to the coexistence of multiple paradigms and complex features, such as operator overloading, templates and advanced meta-programming.
 
-In addition to the language complexity, C++ also lacks an official build system and package manager.
+In addition to language complexity, another C++ limitation lacks an official build system and package manager.
 As a consequence, projects rely on third-party tools such as CMake for compiling. One can also look for optional add-ons like Vcpkg \citep{microsoftvcpkg} and Conan \citep{conanio} for dependency management.
 
 There is substantial evidence of long compile times for large codebases, often related to the heavy usage of templates.
 A Linköping University thesis analyzing industrial C++ modules found that some modules can take "over an hour of CPU time each to compile" \citep{mivelli2022analyzing}.
-Template instantiation has been shown to cause exponential compile-time growth \citep{dawson2014makingcompilesslow}, and Microsoft Build Insights tools document that heavy template use can "noticeably slow down your build" \citep{microsoft2025buildinsights}
-Such long compile times can dominate the edit-compile feedback loop, significantly impacting developer productivity.
+Also, template instantiation has been shown to cause exponential compile-time growth \citep{dawson2014makingcompilesslow}, and Microsoft Build Insights tools document that heavy template use can "noticeably slow down your build" \citep{microsoft2025buildinsights}
+Such long compile times can dominate the "edit-compile" feedback loop, significantly impacting developer productivity.
 
-Odin, in contrast, provides a simple and integrated build system: even complex projects can be compiled with a single command (\texttt{odin build .}).
-External dependencies are rarely needed, thanks to Odin's batteries-included language design.
-However, when required, they can be integrated simply by placing the library within the project structure.
-Compile times are also significantly faster than in C++.
+Odin, in contrast, provides a simple and integrated build system, meaning that even complex projects can be compiled with a single command (\texttt{odin build .}). All conditional compilation, linking and dependency management are handled 
+automatically by the Odin compiler \citep{Bill2025ForeignSystem}.
+Moreover, external dependencies are rarely needed, thanks to Odin's batteries-included language design. When required, they can be integrated simply by placing the library within the project structure.
+Also, a common complaint from C++ related to slow compile times is something very unheard of when looking at developer experience with Odin.
 
 With respect to memory management, both languages adopt explicit approaches.
-Modern C++ often relies on smart pointers and the RAII(\textit{Resource Acquisition Is Initialization}) \citep{stroustrup2013cplusplus} model, in which each object is automatically deallocated when it goes out of scope.
-Odin, instead, emphasizes the usage of custom allocators, such as arenas, to control the lifetimes of memory regions.
+Modern C++ often relies on smart pointers and the RAII(\textit{Resource Acquisition Is Initialization}) \citep{stroustrup2013cplusplus} model, in which each object is automatically deallocated when it goes out of scope, releasing all resources.
+Instead, Odin emphasizes the usage of custom allocators, such as arenas, to control the lifetimes of memory regions.
 This shifts ownership from the individual object to the allocator, offering more flexibility to the developer.
 
 \subsubsection*{Odin vs Rust}
 
-Rust is another modern alternative to C/C++ languages, focusing on memory and thread safety, which are guaranteed at compile time through the ownership and borrow checker system \citep{qin2020understanding}.
-By statically preventing invalid aliasing and mutation, Rust can help developers avoid common errors in C and C++ codebases. However, this strictness can increase the learning curve and slow initial prototyping.
-Moreover, Rust resolves the fragmentation of C/C++ build tooling by providing Cargo \citep{rust_cargo} as both a formal build system and package manager, enabling developers to compile projects and manage dependencies with a single, unified workflow.
+Rust focuses on memory and thread safety, which are guaranteed at compile time through the ownership and borrow checker system \citep{qin2020understanding}.
+By statically preventing invalid aliasing and mutation, Rust can help developers avoid common errors in C and C++ codebases. Nonetheless, this strictness can increase the learning curve and slow initial prototyping.
+Moreover, Rust resolves the fragmentation of C/C++ build tooling by providing Cargo \citep{rust_cargo} as both a formal build system and package manager, enabling developers to compile projects and manage dependencies with a single, 
+unified workflow.
 Nevertheless, Rust codebases heavily rely on generics, just like C++ templates, which, due to the monomorphization \citep{rustc_monomorph}, can lead to both long compile times and big binaries \citep{ayers2022tighten, kobzol2023rustcperf}.
+Another characteristic of Rust is its similarity to C++ in terms of ownership and memory management. 
 
-On the other hand, Odin follows a more pragmatic approach; instead of enforcing compile-time safety checks and subsequently leading to architecture restrictions, it entrusts developers with explicit memory management and code architecture. Even though this responsibility comes with greater complexity and potential memory safety issues, Odin provides constructs that simplify day-to-day low-level tasks and ease the debugging process. For example, Odin's language integrates support for the structure-of-arrays transformation, linear-algebra primitives, graphics API bindings, and custom allocators, which in Rust would require the use of third-party dependencies and macros, decreasing code readability and increasing compile times.
-
-\subsubsection{Conclusion}
-% adicionar aqui uma conclusão (referindo que vamos avaliar a qualidade de Odin para o desenvolvimento de um Path tracer no futuro).
+On the other hand, Odin follows a more pragmatic approach. Instead of enforcing compile-time safety checks and subsequently leading to architecture restrictions, it entrusts developers with explicit memory management and code architecture. 
+Even though this responsibility comes with greater complexity and potential memory safety issues, Odin provides constructs that simplify day-to-day low-level tasks and ease the debugging process. 
+For example, the Odin language integrates support for the structure-of-arrays transformation, linear-algebra primitives, graphics API bindings, and custom allocators, which in Rust would require the use of third-party dependencies and macros, 
+decreasing code readability and increasing compile times.
 
 \subsection{Industry Adoption}
 
@@ -483,5 +475,3 @@ Janga FX has developed a set of applications focused on real-time effect simulat
 In addition to EmberGen, other tools are available, such as LiquiGen (a liquid simulator) and GeoGen(a terrain generator).
 All of these products were developed using Odin and are currently utilized by many companies, especially in the gaming industry.
 Major companies, such as Bethesda, Capcom, and Warner Bros., are among those using it, demonstrating that Odin, although niche, is already in use in production by large companies in the industry.
-
-TODO(add citations here)
